@@ -41,3 +41,22 @@ export async function withUser<T>(userId: string | null, fn: (db: PoolClient) =>
 export function asVisitor<T>(fn: (db: PoolClient) => Promise<T>): Promise<T> {
   return withUser(null, fn);
 }
+
+/**
+ * Transaction avec le rôle de connexion (sans RLS) — réservé aux tâches
+ * serveur internes (cron d'envoi) qui appellent des fonctions SECURITY DEFINER.
+ */
+export async function withSystem<T>(fn: (db: PoolClient) => Promise<T>): Promise<T> {
+  const client = await getPool().connect();
+  try {
+    await client.query("begin");
+    const result = await fn(client);
+    await client.query("commit");
+    return result;
+  } catch (e) {
+    await client.query("rollback").catch(() => {});
+    throw e;
+  } finally {
+    client.release();
+  }
+}

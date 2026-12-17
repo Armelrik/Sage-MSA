@@ -6,7 +6,7 @@ import { ProgressRing } from "./ProgressRing";
 export function HomeReadingPlan({ plans }: { plans: { slug: string; title: string; totalDays: number }[] }) {
   const { store, ready } = usePersonal();
   const active = store.plans[0];
-  const plan = active && plans.find((p) => p.slug === active.planSlug);
+  const plan = active && [...plans, ...store.customPlans.map((c) => ({ ...c, totalDays: c.days.length }))].find((p) => p.slug === active.planSlug);
   return (
     <div className="card p-5">
       <p className="mb-4 text-lg font-semibold text-msa-deep">Mon plan de lecture</p>

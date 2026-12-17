@@ -1,3 +1,4 @@
+import { verseOfDay } from "@/lib/daily";
 import Image from "next/image";
 import Link from "next/link";
 import { BookOpen, CalendarDays, Clock, MapPin, Play } from "lucide-react";
@@ -6,7 +7,7 @@ import { ClipCard, EventRow, NewsCard, SectionHeader, TestimonyCard } from "@/co
 import { HomeReadingPlan } from "@/components/HomeReadingPlan";
 import {
   getCategories, getChurches, getClips, getReadingPlans, getFeaturedEvent, getNews, getPassageText, getSpeakers,
-  getTestimonies, getUpcomingEvents, newsCategoryLabel, seed,
+  getTestimonies, getUpcomingEvents, newsCategoryLabel,
 } from "@/lib/data";
 import { formatRef, refHref } from "@/lib/bible/refs";
 import { formatDate, formatTime } from "@/lib/format";
@@ -17,7 +18,7 @@ export default async function HomePage() {
   const [featured, testimonies, clips, news, upcoming, churches, categories, speakers] = await Promise.all([
     getFeaturedEvent(), getTestimonies(), getClips(), getNews(), getUpcomingEvents(), getChurches(), getCategories(), getSpeakers(),
   ]);
-  const verse = seed.VERSE_OF_DAY;
+  const verse = verseOfDay();
   const verseText = await getPassageText("lsg", verse);
   const featuredClip = clips[0];
   const [topNews, ...otherNews] = news;

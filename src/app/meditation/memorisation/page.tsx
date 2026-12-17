@@ -1,11 +1,12 @@
+import { verseOfDay } from "@/lib/daily";
 import { Memorization } from "@/components/meditation/Memorization";
-import { getPassageText, seed } from "@/lib/data";
+import { getPassageText } from "@/lib/data";
 import { formatRef, refHref } from "@/lib/bible/refs";
 
 export const metadata = { title: "Mémorisation" };
 
 export default async function MemorizationPage() {
-  const v = seed.VERSE_OF_DAY;
+  const v = verseOfDay();
   const text = (await getPassageText("lsg", v)) ?? "";
   return (
     <div className="container-page max-w-4xl py-8">

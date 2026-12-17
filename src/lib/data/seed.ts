@@ -377,5 +377,3 @@ export const READING_PLANS: ReadingPlan[] = [
   },
 ];
 
-export const VERSE_OF_DAY = { book: "Phil", chapter: 4, verseStart: 13 } as const;
-export const MEDITATION_OF_DAY = { book: "Heb", chapter: 4, verseStart: 16, date: "2026-12-15" } as const;

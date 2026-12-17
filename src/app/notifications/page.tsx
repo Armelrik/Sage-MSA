@@ -3,6 +3,8 @@ import { BookMarked, BookOpen, CalendarDays, HeartHandshake, Newspaper, PlayCirc
 import { getNotifications } from "@/lib/data";
 import { getSession } from "@/lib/auth";
 import { FilterChips } from "@/components/FilterChips";
+import { MarkNotificationsRead } from "@/components/MarkNotificationsRead";
+import { hasDatabase } from "@/lib/db";
 import { relativeTime } from "@/lib/format";
 import type { NotificationKind } from "@/lib/types";
 
@@ -34,11 +36,12 @@ export default async function NotificationsPage({ searchParams }: { searchParams
   };
   return (
     <div className="container-page max-w-3xl py-8">
+      <MarkNotificationsRead enabled={Boolean(session && !session.demo && hasDatabase() && all.some((n) => !n.read))} />
       <div className="flex items-center justify-between"><h1 className="section-title">Notifications</h1><Link href="/mon-espace#preferences" aria-label="Préférences"><Settings className="h-5 w-5 text-slate-500" /></Link></div>
       <div className="mt-4"><FilterChips param="type" all="Toutes" current={type} options={[{ value: "temoignage", label: "Témoignages" }, { value: "news", label: "News" }, { value: "programme", label: "Programmes" }, { value: "extrait", label: "Extraits" }, { value: "bdm", label: "BDM" }]} /></div>
       {today.length > 0 && <><h2 className="mb-2 mt-6 font-semibold">Aujourd&apos;hui</h2><ul className="card divide-y divide-slate-100 p-2">{today.map((n) => <Item key={n.id} n={n} />)}</ul></>}
       {older.length > 0 && <><h2 className="mb-2 mt-6 font-semibold">Plus tôt</h2><ul className="card divide-y divide-slate-100 p-2">{older.map((n) => <Item key={n.id} n={n} />)}</ul></>}
-      {!list.length && <p className="mt-8 text-center text-slate-500">Aucune notification.</p>}
+      {!list.length && <p className="mt-8 text-center text-slate-500">{session ? "Aucune notification." : "Connectez-vous pour recevoir vos notifications."}</p>}
     </div>
   );
 }

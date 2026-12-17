@@ -37,6 +37,17 @@ npm run dev
 
 Rôles : `super_admin` (technique, sans droit éditorial), `comite` (seul à valider/publier les témoignages), `media` (programmes, vidéos, extraits), `editorial` (seul à publier les News ; niveaux rédacteur / éditeur / responsable), `contributeur`.
 
+## Phase 2 — édification personnelle
+
+- **Synchronisation du compte** : notes, surlignages, favoris, méditations, mémorisation, plans et historique
+  sont enregistrés dans Neon (`/api/personal`) et fusionnés avec les données locales à la connexion.
+- **Plans personnalisés** : « Créer mon propre plan » (livres + chapitres par jour).
+- **Notifications** : compteur de non-lues, préférences par type et par canal (app, push, e-mail) en base,
+  restriction à une église pour témoignages et programmes.
+- **Push** : Web Push (VAPID) via `public/sw.js` ; **e-mail** via Brevo si `BREVO_API_KEY` et `EMAIL_FROM` sont définis.
+- **Rappels** : Vercel Cron quotidien (`vercel.json`) → `/api/cron/deliver` crée les rappels du jour
+  (méditation, mémorisation, plans) et envoie push/e-mails ; envoi immédiat après chaque publication.
+
 ## Tests
 
 ```bash

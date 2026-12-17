@@ -9,6 +9,7 @@ import { BOOKS } from "../src/lib/bible/books";
 import { VERSIONS, getChapterSample, sampleChapters } from "../src/lib/bible/text";
 import * as seed from "../src/lib/data/seed";
 import { parseTimecode } from "../src/lib/video";
+import { officialPlans } from "../src/lib/plans";
 
 const referenceOnly = process.argv.includes("--ref");
 
@@ -39,6 +40,14 @@ async function reference(c: PoolClient) {
       [e.id, e.slug, e.name, e.series ?? null, e.theme ?? null, e.type, e.description, e.startsAt, e.endsAt ?? null, e.country, e.city, e.venue, e.churchId ?? null, e.poster ?? null, e.status]);
     for (const sp of e.speakerIds) await c.query("insert into event_speakers (event_id, speaker_id) values ($1,$2) on conflict do nothing", [e.id, sp]);
     for (const s of e.sessions ?? []) await c.query("insert into event_sessions (event_id, label, starts_at) values ($1,$2,$3)", [e.id, s.label, s.date]);
+  }
+  for (const p of officialPlans()) {
+    const r = await c.query(`insert into reading_plans (slug, title, description, total_days, is_official) values ($1,$2,$3,$4,true)
+      on conflict (slug) do update set title = excluded.title, description = excluded.description, total_days = excluded.total_days returning id`,
+      [p.slug, p.title, p.description, p.totalDays]);
+    for (const d of p.days)
+      await c.query(`insert into reading_plan_days (plan_id, day, readings) values ($1,$2,$3)
+        on conflict (plan_id, day) do update set readings = excluded.readings`, [r.rows[0].id, d.day, JSON.stringify(d.readings)]);
   }
   for (const m of seed.MAGAZINE)
     await c.query(`insert into magazine_publications (id, title, issue_label, published_on, description, external_url) values ($1,$2,$3,$4,$5,$6) on conflict (id) do nothing`,

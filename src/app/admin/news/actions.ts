@@ -1,6 +1,8 @@
 "use server";
 import { z } from "zod";
+import { after } from "next/server";
 import { revalidatePath } from "next/cache";
+import { deliverPending } from "@/lib/notify/deliver";
 import { getSession } from "@/lib/auth";
 import { can, editorialCan } from "@/lib/permissions";
 import { hasDatabase, withUser } from "@/lib/db";
@@ -38,5 +40,6 @@ export async function saveNewsAction(_: NewsState, form: FormData): Promise<News
      d.intent, d.featured === "on", d.scheduledFor || null]));
   revalidatePath("/news");
   revalidatePath("/");
+  if (d.intent === "publie") after(() => deliverPending().catch(() => {}));
   return { message: d.intent === "publie" ? "Actualité publiée." : d.intent === "programme" ? "Publication programmée." : "Brouillon enregistré." };
 }

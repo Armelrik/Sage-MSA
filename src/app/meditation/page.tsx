@@ -1,6 +1,7 @@
+import { meditationOfDay, todayIso } from "@/lib/daily";
 import Link from "next/link";
 import { ArrowRight, BookOpen, Brain, NotebookPen, Star } from "lucide-react";
-import { getPassageText, seed } from "@/lib/data";
+import { getPassageText } from "@/lib/data";
 import { formatRef } from "@/lib/bible/refs";
 import { formatDate } from "@/lib/format";
 
@@ -14,7 +15,7 @@ const TILES = [
 ];
 
 export default async function MeditationPage() {
-  const m = seed.MEDITATION_OF_DAY;
+  const m = { ...meditationOfDay(), date: todayIso() };
   const text = await getPassageText("lsg", m);
   return (
     <div className="container-page py-8">

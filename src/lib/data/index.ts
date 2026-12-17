@@ -12,6 +12,7 @@ import type {
   ReadingPlan, Speaker, Testimony, TestimonyStatus, VideoClip, VerseRef,
 } from "@/lib/types";
 import * as seed from "./seed";
+import { officialPlans } from "@/lib/plans";
 
 // Couche d'accès aux données. Chaque fonction lit Neon si DATABASE_URL est
 // défini, sinon les données de démonstration. Les composants ne connaissent
@@ -241,20 +242,13 @@ export async function searchBible(version: string, text: string, limit = 30): Pr
 
 // ---------------------------------------------------------------- Plans de lecture
 export function getReadingPlans(): ReadingPlan[] {
-  return seed.READING_PLANS.map((p) => (p.slug === "bible-en-un-an" ? { ...p, days: bibleInOneYear() } : p));
-}
-
-function bibleInOneYear() {
-  const chapters = BOOKS.flatMap((b) => Array.from({ length: b.chapters }, (_, i) => `${b.name} ${i + 1}`));
-  return Array.from({ length: 365 }, (_, d) => ({
-    day: d + 1,
-    readings: chapters.slice(Math.floor((d * chapters.length) / 365), Math.floor(((d + 1) * chapters.length) / 365)),
-  }));
+  return officialPlans();
 }
 
 // ---------------------------------------------------------------- Notifications
 export async function getNotifications(session: Session | null): Promise<AppNotification[]> {
-  if (!db() || !session || session.demo) return seed.NOTIFICATIONS;
+  if (!db() || session?.demo) return seed.NOTIFICATIONS;
+  if (!session) return [];
   return withUser(session.userId, async (c) =>
     (await c.query("select * from notifications order by created_at desc limit 50")).rows.map((r) => ({
       id: r.id, kind: r.type_code, title: r.title, body: r.body, href: r.href, createdAt: iso(r.created_at)!, read: Boolean(r.read_at),

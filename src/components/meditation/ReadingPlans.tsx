@@ -11,10 +11,14 @@ export function ReadingPlans({ plans }: { plans: ReadingPlan[] }) {
   const { store, update } = usePersonal();
   const [open, setOpen] = useState<string | null>(null);
   const progress = (slug: string) => store.plans.find((p) => p.planSlug === slug);
+  const all: (ReadingPlan & { custom?: boolean })[] = [
+    ...store.customPlans.map((c) => ({ ...c, totalDays: c.days.length, custom: true })),
+    ...plans,
+  ];
 
   return (
     <div className="mt-6 grid gap-5 lg:grid-cols-2">
-      {plans.map((plan) => {
+      {all.map((plan) => {
         const p = progress(plan.slug);
         const pct = p ? (p.completed.length / plan.totalDays) * 100 : 0;
         const nextDay = plan.days.find((d) => !p?.completed.includes(d.day));
@@ -23,7 +27,7 @@ export function ReadingPlans({ plans }: { plans: ReadingPlan[] }) {
             <div className="flex items-start gap-4">
               <ProgressRing value={pct} size={80} stroke={8} />
               <div className="flex-1">
-                <p className="text-lg font-semibold text-msa-deep">{plan.title}</p>
+                <p className="text-lg font-semibold text-msa-deep">{plan.title}{plan.custom ? <span className="ml-2 rounded-full bg-msa-mist px-2 py-0.5 align-middle text-xs font-medium text-msa-sky">Personnel</span> : null}</p>
                 <p className="text-sm text-slate-500">{plan.description}</p>
                 {p ? <p className="mt-1 text-sm">Jour {nextDay?.day ?? plan.totalDays} sur {plan.totalDays}</p> : null}
               </div>
@@ -35,7 +39,10 @@ export function ReadingPlans({ plans }: { plans: ReadingPlan[] }) {
                 <>
                   <button className="btn btn-ghost" onClick={() => setOpen(open === plan.slug ? null : plan.slug)}>{open === plan.slug ? "Masquer" : "Continuer ma lecture"}</button>
                   <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={p.reminders} onChange={(e) => update((s) => ({ ...s, plans: s.plans.map((x) => (x.planSlug === plan.slug ? { ...x, reminders: e.target.checked } : x)) }))} /> Rappels</label>
-                  <button className="ml-auto text-xs text-slate-400 underline" onClick={() => update((s) => ({ ...s, plans: s.plans.filter((x) => x.planSlug !== plan.slug) }))}>Quitter</button>
+                  <button className="ml-auto text-xs text-slate-400 underline" onClick={() => {
+                    if (plan.custom && !window.confirm("Supprimer ce plan personnel ?")) return;
+                    update((s) => ({ ...s, plans: s.plans.filter((x) => x.planSlug !== plan.slug), customPlans: s.customPlans.filter((c) => c.slug !== plan.slug) }));
+                  }}>{plan.custom ? "Supprimer" : "Quitter"}</button>
                 </>
               )}
             </div>

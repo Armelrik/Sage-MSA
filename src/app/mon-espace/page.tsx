@@ -2,7 +2,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { LogOut } from "lucide-react";
 import { getSession } from "@/lib/auth";
-import { getMySubmissions } from "@/lib/data";
+import { getChurches, getMySubmissions } from "@/lib/data";
+import { hasDatabase } from "@/lib/db";
 import { ROLE_LABELS, STATUS_LABELS, can } from "@/lib/permissions";
 import { logoutAction } from "@/app/connexion/actions";
 import { PersonalSummary } from "@/components/PersonalSummary";
@@ -13,7 +14,8 @@ export const metadata = { title: "Mon espace", robots: { index: false } };
 export default async function MySpacePage() {
   const session = await getSession();
   if (!session) redirect("/connexion?next=/mon-espace");
-  const submissions = await getMySubmissions(session);
+  const [submissions, churches] = await Promise.all([getMySubmissions(session), getChurches()]);
+  const synced = !session.demo && hasDatabase();
   return (
     <div className="container-page py-8">
       <div className="flex flex-wrap items-center gap-4">
@@ -43,7 +45,7 @@ export default async function MySpacePage() {
           </section>
           <PersonalSummary />
         </div>
-        <aside id="preferences"><NotificationPreferences /></aside>
+        <aside id="preferences"><NotificationPreferences synced={synced} churches={churches.map((c) => ({ id: c.id, name: c.name }))} /></aside>
       </div>
     </div>
   );
