@@ -58,6 +58,8 @@ export function TestimonyCard({ t, church, category, layout = "row" }: { t: Test
 
 export function ClipCard({ c, speakerName, large = false }: { c: VideoClip; speakerName?: string; large?: boolean }) {
   const extractDuration = clipDuration(c.startSeconds, c.endSeconds);
+  // Le badge recouvre la durée incrustée dans la miniature : jamais vide.
+  const badge = c.isFullVideo ? c.fullDuration : extractDuration ?? formatTimecode(c.startSeconds);
   return (
     <article className="card overflow-hidden">
       <Link href={`/extraits/${c.slug}`} className="group relative block aspect-video overflow-hidden bg-msa-deep">
@@ -67,9 +69,11 @@ export function ClipCard({ c, speakerName, large = false }: { c: VideoClip; spea
             <Play className="h-6 w-6 fill-white text-white" />
           </span>
         </span>
-        <span className="absolute bottom-[3%] right-[2%] flex h-[20%] min-w-[34%] items-center justify-center rounded-full bg-[#2b2b2b] px-2 text-[clamp(.7rem,2.2vw,1.25rem)] font-bold text-white">
-          {c.isFullVideo ? c.fullDuration : extractDuration ?? formatTimecode(c.startSeconds)}
-        </span>
+        {badge && (
+          <span className="absolute bottom-[3%] right-[2%] flex h-[22%] min-w-[40%] items-center justify-center rounded-full bg-[#2b2b2b] px-2 text-[clamp(.7rem,2.2vw,1.25rem)] font-bold text-white">
+            {badge}
+          </span>
+        )}
         {!c.isFullVideo && <span className="absolute left-2 top-2 rounded-md bg-msa-gold px-2 py-0.5 text-xs font-bold text-msa-deep">Extrait · {formatTimecode(c.startSeconds)}</span>}
       </Link>
       <div className="p-3">

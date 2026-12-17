@@ -77,7 +77,7 @@ export function Journal() {
       {current ? (
         <section className="card space-y-5 p-5 sm:p-6">
           <div className="flex flex-wrap items-center gap-3">
-            <input className="input flex-1 text-lg font-semibold" value={current.title} onChange={(e) => patch({ title: e.target.value })} aria-label="Titre" />
+            <input className="input min-w-0 basis-full text-lg font-semibold sm:basis-auto sm:flex-1" value={current.title} onChange={(e) => patch({ title: e.target.value })} aria-label="Titre" />
             <input type="date" className="input w-40" value={current.date} onChange={(e) => patch({ date: e.target.value })} aria-label="Date" />
             <button onClick={() => patch({ favorite: !current.favorite })} aria-label="Favori" className="p-2"><Star className={`h-5 w-5 ${current.favorite ? "fill-msa-gold text-msa-gold" : "text-slate-400"}`} /></button>
             <button onClick={() => { update((s) => ({ ...s, meditations: s.meditations.filter((m) => m.id !== current.id) })); setCurrentId(null); }} aria-label="Supprimer" className="p-2 text-slate-400 hover:text-red-600"><Trash2 className="h-5 w-5" /></button>

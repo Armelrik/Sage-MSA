@@ -59,9 +59,9 @@ async function demo(c: PoolClient) {
     const src = await c.query(`insert into video_sources (url, platform, duration_seconds, event_id) values ($1,$2,$3,$4)
       on conflict (url) do update set url = excluded.url returning id`,
       [`${clip.sourceUrl}#${clip.slug}`, clip.platform, clip.fullDuration ? parseTimecode(clip.fullDuration) : null, clip.eventId ?? null]);
-    await c.query(`insert into video_clips (id, slug, source_id, title, description, kind, start_seconds, end_seconds, is_full_video, cover_url, speaker_id, church_id, event_id, recorded_on, published)
-      values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,true) on conflict (id) do nothing`,
-      [clip.id, clip.slug, src.rows[0].id, clip.title, clip.description, clip.kind, clip.startSeconds, clip.endSeconds ?? null, clip.isFullVideo, clip.cover, clip.speakerId ?? null, clip.churchId ?? null, clip.eventId ?? null, clip.date]);
+    await c.query(`insert into video_clips (id, slug, source_id, title, description, kind, start_seconds, end_seconds, is_full_video, cover_url, speaker_id, church_id, event_id, recorded_on, published, full_duration)
+      values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,true,$15) on conflict (id) do nothing`,
+      [clip.id, clip.slug, src.rows[0].id, clip.title, clip.description, clip.kind, clip.startSeconds, clip.endSeconds ?? null, clip.isFullVideo, clip.cover, clip.speakerId ?? null, clip.churchId ?? null, clip.eventId ?? null, clip.date, clip.fullDuration ?? null]);
     for (const v of clip.verses)
       await c.query("insert into sermon_verses (clip_id, book_id, chapter, verse_start, verse_end) values ($1,$2,$3,$4,$5)",
         [clip.id, BOOKS.find((b) => b.osis === v.book)!.order, v.chapter, v.verseStart, v.verseEnd ?? null]);

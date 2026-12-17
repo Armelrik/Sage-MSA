@@ -46,7 +46,7 @@ function mapClip(r: Record<string, unknown>): VideoClip {
     endSeconds: (r.end_seconds as number) ?? undefined, isFullVideo: r.is_full_video as boolean, cover: (r.cover_url as string) ?? "/images/programmes/verites-profondes-presence.jpg",
     eventId: (r.event_id as string) ?? undefined, speakerId: (r.speaker_id as string) ?? undefined, churchId: (r.church_id as string) ?? undefined,
     date: iso(r.recorded_on)?.slice(0, 10) ?? "", verses: ((r.verses as { b: number; c: number; s: number; e: number | null }[]) ?? []).map((v) => ({ book: bookOsis(v.b), chapter: v.c, verseStart: v.s, verseEnd: v.e ?? undefined })),
-    fullDuration: r.full_duration as string | undefined,
+    fullDuration: (r.full_duration as string | null) ?? undefined,
   };
 }
 function mapTestimony(r: Record<string, unknown>): Testimony {
@@ -230,8 +230,16 @@ export async function searchBible(version: string, text: string, limit = 30): Pr
   if (db()) {
     const rows = await q(async (c) => (await c.query(
       `select book_id, chapter, verse, text from bible_verses v join bible_versions bv on bv.id = v.version_id
-       where bv.code = $1 and to_tsvector('french', text) @@ plainto_tsquery('french', $2) limit $3`, [version, text, limit])).rows);
-    if (rows.length) return rows.map((r) => ({ book: bookOsis(r.book_id), chapter: r.chapter, verse: r.verse, text: r.text }));
+       where bv.code = $1 and to_tsvector('french', text) @@ plainto_tsquery('french', $2)
+       order by book_id, chapter, verse limit 1000`, [version, text])).rows);
+    if (rows.length) {
+      // La racinisation française confond certains mots (« foi » / « foie ») :
+      // les versets contenant les mots exacts passent en premier, dans l'ordre biblique.
+      const words = needle.split(/\s+/).filter(Boolean).map((w) => new RegExp(`(^|[^\\p{L}])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[^\\p{L}])`, "u"));
+      const exact = (t: string) => words.every((w) => w.test(normalize(t)));
+      const sorted = [...rows.filter((r) => exact(r.text)), ...rows.filter((r) => !exact(r.text))];
+      return sorted.slice(0, limit).map((r) => ({ book: bookOsis(r.book_id), chapter: r.chapter, verse: r.verse, text: r.text }));
+    }
   }
   const { sampleChapters } = await import("@/lib/bible/text");
   return sampleChapters()

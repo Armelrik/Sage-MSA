@@ -124,7 +124,7 @@ export function TestimonyWizard({ defaultName, churches, events, speakers, categ
         {step === 2 && (
           <>
             <Field label="Titre" error={err("title")}><input className="input" value={f.title} onChange={(e) => set("title", e.target.value)} placeholder="Ex. Restauration de mon emploi" /></Field>
-            <Field label="Catégories" error={err("categoryIds")}>
+            <Field label="Catégories" group error={err("categoryIds")}>
               <div className="flex flex-wrap gap-2">
                 {categories.map((c) => {
                   const on = f.categoryIds.includes(c.id);
@@ -220,14 +220,16 @@ export function TestimonyWizard({ defaultName, churches, events, speakers, categ
   );
 }
 
-function Field({ label, error, children }: { label: string; error?: string; children: React.ReactNode }) {
-  return (
-    <div>
+function Field({ label, error, group, children }: { label: string; error?: string; group?: boolean; children: React.ReactNode }) {
+  // <label> relie le libellé au champ (lecteurs d'écran) ; un groupe de boutons utilise role="group".
+  const body = (
+    <>
       <span className="label">{label}</span>
       {children}
-      {error && <p className="mt-1 text-xs text-red-700">{error}</p>}
-    </div>
+      {error && <span className="mt-1 block text-xs text-red-700">{error}</span>}
+    </>
   );
+  return group ? <div role="group" aria-label={label}>{body}</div> : <label className="block">{body}</label>;
 }
 
 function Consent({ checked, onChange, error, children }: { checked: boolean; onChange: (v: boolean) => void; error?: string; children: React.ReactNode }) {
