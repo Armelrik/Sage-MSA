@@ -2,6 +2,7 @@
 // contenus de démonstration dans Neon.
 // Usage : DATABASE_URL=… npm run db:seed            (référentiel + démo)
 //         DATABASE_URL=… npm run db:seed -- --ref   (référentiel seul)
+import "./neon-proxy";
 import type { PoolClient } from "pg";
 import { createPool } from "../src/lib/db/pool";
 import { BOOKS } from "../src/lib/bible/books";

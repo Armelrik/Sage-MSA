@@ -153,7 +153,7 @@ export function TestimonyWizard({ defaultName, churches, events, speakers, categ
                     </Field>
                     <Field label="Version">
                       <select className="input" value={v.version} onChange={(e) => set("verses", f.verses.map((x, j) => (j === i ? { ...x, version: e.target.value } : x)))}>
-                        <option value="lsg">LSG 1910</option><option value="martin">Martin</option><option value="ostervald">Ostervald</option>
+                        <option value="lsg">LSG 1910</option><option value="martin">Martin</option><option value="darby">Darby</option><option value="kjf">King James Française</option>
                       </select>
                     </Field>
                     <button type="button" aria-label="Retirer" className="self-end p-3 text-slate-500" onClick={() => set("verses", f.verses.filter((_, j) => j !== i))}><Trash2 className="h-5 w-5" /></button>

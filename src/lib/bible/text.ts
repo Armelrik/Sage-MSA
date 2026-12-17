@@ -18,8 +18,9 @@ export type BibleVersion = {
 
 export const VERSIONS: BibleVersion[] = [
   { code: "lsg", name: "Louis Segond 1910", short: "LSG", year: 1910, license: "Domaine public", licensed: true, isDefault: true },
-  { code: "martin", name: "David Martin 1744", short: "MAR", year: 1744, license: "Domaine public — à importer", licensed: true },
-  { code: "ostervald", name: "Ostervald 1877", short: "OST", year: 1877, license: "Domaine public — à importer", licensed: true },
+  { code: "martin", name: "David Martin 1744", short: "MAR", year: 1744, license: "Domaine public", licensed: true },
+  { code: "darby", name: "Darby 1885", short: "DBY", year: 1885, license: "Domaine public", licensed: true },
+  { code: "kjf", name: "King James Française", short: "KJF", license: "Licence fournie par MSA (corpus Berea)", licensed: true },
   { code: "neg", name: "Nouvelle Édition de Genève 1979", short: "NEG", year: 1979, license: "Licence Société Biblique de Genève requise", licensed: false },
   { code: "s21", name: "Segond 21", short: "S21", year: 2007, license: "Licence Société Biblique de Genève requise", licensed: false },
 ];

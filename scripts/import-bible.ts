@@ -3,16 +3,17 @@
 // Sources acceptées :
 //   1. Un fichier JSON local : [{ "book": 1..66 | "Gen", "chapter": 1, "verse": 1, "text": "…" }, …]
 //        npm run bible:import -- lsg ./lsg.json
-//   2. L'API publique getBible (api.getbible.net), traductions ls1910 / martin / ostervald :
+//   2. L'API publique getBible (api.getbible.net), traductions ls1910 / martin / darby :
 //        npm run bible:import -- lsg
 //
 // Vérifier les droits de chaque traduction avant import : seules les versions
 // marquées `licensed` dans bible_versions sont affichées.
+import "./neon-proxy";
 import { readFileSync } from "node:fs";
 import { createPool } from "../src/lib/db/pool";
 import { BOOKS } from "../src/lib/bible/books";
 
-const GETBIBLE_CODES: Record<string, string> = { lsg: "ls1910", martin: "martin", ostervald: "ostervald" };
+const GETBIBLE_CODES: Record<string, string> = { lsg: "ls1910", martin: "martin", darby: "darby" };
 type Row = { book: number; chapter: number; verse: number; text: string };
 
 async function fromGetBible(code: string): Promise<Row[]> {

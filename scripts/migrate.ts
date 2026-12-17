@@ -1,5 +1,6 @@
 // Applique les migrations SQL de db/migrations dans l'ordre (idempotent).
 // Usage : DATABASE_URL=postgres://… npm run db:migrate
+import "./neon-proxy";
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { createPool } from "../src/lib/db/pool";

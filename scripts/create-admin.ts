@@ -1,6 +1,7 @@
 // Crée (ou met à jour) un compte et lui attribue un rôle.
 // Usage : DATABASE_URL=… npm run db:admin -- email@exemple.org "Nom" comite [motdepasse]
 // Rôles : super_admin | comite | media | editorial | contributeur
+import "./neon-proxy";
 import bcrypt from "bcryptjs";
 import { randomBytes } from "node:crypto";
 import { createPool } from "../src/lib/db/pool";
