@@ -1,0 +1,44 @@
+import Link from "next/link";
+import { BookMarked, BookOpen, CalendarDays, HeartHandshake, Newspaper, PlayCircle, Settings, ShieldCheck } from "lucide-react";
+import { getNotifications } from "@/lib/data";
+import { getSession } from "@/lib/auth";
+import { FilterChips } from "@/components/FilterChips";
+import { relativeTime } from "@/lib/format";
+import type { NotificationKind } from "@/lib/types";
+
+export const metadata = { title: "Notifications" };
+
+const ICONS: Record<NotificationKind, [React.ComponentType<{ className?: string }>, string]> = {
+  temoignage: [HeartHandshake, "bg-violet-100 text-violet-700"], extrait: [PlayCircle, "bg-sky-100 text-sky-700"], news: [Newspaper, "bg-blue-100 text-blue-700"],
+  programme: [CalendarDays, "bg-amber-100 text-amber-700"], bdm: [BookMarked, "bg-rose-100 text-rose-700"], plan_lecture: [BookOpen, "bg-emerald-100 text-emerald-700"],
+  meditation: [BookOpen, "bg-emerald-100 text-emerald-700"], memorisation: [BookOpen, "bg-emerald-100 text-emerald-700"], moderation: [ShieldCheck, "bg-slate-100 text-slate-700"],
+};
+
+export default async function NotificationsPage({ searchParams }: { searchParams: Promise<{ type?: string }> }) {
+  const { type } = await searchParams;
+  const session = await getSession();
+  const all = await getNotifications(session);
+  const list = all.filter((n) => !type || n.kind === type);
+  const today = list.filter((n) => Date.now() - new Date(n.createdAt).getTime() < 86_400_000);
+  const older = list.filter((n) => !today.includes(n));
+  const Item = ({ n }: { n: (typeof all)[number] }) => {
+    const [Icon, cls] = ICONS[n.kind];
+    return (
+      <li>
+        <Link href={n.href} className={`flex items-start gap-4 rounded-xl p-3 hover:bg-msa-mist ${n.read ? "" : "bg-blue-50/60"}`}>
+          <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${cls}`}><Icon className="h-5 w-5" /></span>
+          <span className="flex-1"><span className="block font-semibold text-msa-deep">{n.title}</span><span className="block text-sm text-slate-600">{n.body}</span><span className="text-xs text-slate-400">{relativeTime(n.createdAt)}</span></span>
+        </Link>
+      </li>
+    );
+  };
+  return (
+    <div className="container-page max-w-3xl py-8">
+      <div className="flex items-center justify-between"><h1 className="section-title">Notifications</h1><Link href="/mon-espace#preferences" aria-label="Préférences"><Settings className="h-5 w-5 text-slate-500" /></Link></div>
+      <div className="mt-4"><FilterChips param="type" all="Toutes" current={type} options={[{ value: "temoignage", label: "Témoignages" }, { value: "news", label: "News" }, { value: "programme", label: "Programmes" }, { value: "extrait", label: "Extraits" }, { value: "bdm", label: "BDM" }]} /></div>
+      {today.length > 0 && <><h2 className="mb-2 mt-6 font-semibold">Aujourd&apos;hui</h2><ul className="card divide-y divide-slate-100 p-2">{today.map((n) => <Item key={n.id} n={n} />)}</ul></>}
+      {older.length > 0 && <><h2 className="mb-2 mt-6 font-semibold">Plus tôt</h2><ul className="card divide-y divide-slate-100 p-2">{older.map((n) => <Item key={n.id} n={n} />)}</ul></>}
+      {!list.length && <p className="mt-8 text-center text-slate-500">Aucune notification.</p>}
+    </div>
+  );
+}

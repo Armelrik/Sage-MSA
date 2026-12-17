@@ -1,0 +1,56 @@
+# Sage MSA
+
+Plateforme numérique de la **Maison de Sagesse et d'Adoration** — La Parole • L'édification • Les témoignages • Les actualités.
+
+Next.js 15 (App Router, TypeScript, Tailwind) · PostgreSQL **Neon** · déploiement **Vercel** · PWA.
+
+## Modules (MVP, phase 1 + base de la phase 2)
+
+| Module | Routes |
+|---|---|
+| Accueil (bannière, accès rapides, témoignages, extraits, actualités, programmes, verset du jour, plan de lecture) | `/` |
+| Témoignages : bibliothèque, filtres, fiche reliée au programme / extrait / versets, soumission en 7 étapes | `/temoignages`, `/temoignages/[slug]`, `/temoignages/soumettre` |
+| Extraits : vidéos intégrales et extraits minutés (YouTube `start`/`end`, Facebook) | `/extraits`, `/extraits/[slug]` |
+| Bible : 66 livres, traductions, comparaison, menu contextuel (souligner, copier, partager, favori, note, méditer, mémoriser), témoignages et extraits associés | `/bible`, `/bible/[livre]/[chapitre]`, `/bible/recherche` |
+| Méditation : journal SOAP / libre, mémorisation (masquage, test, répétition espacée), plans de lecture, favoris | `/meditation/*` |
+| News MSA, BDM Magazine, programmes, intervenants, églises | `/news`, `/bdm`, `/programmes`, `/intervenants/[slug]`, `/eglises` |
+| Notifications, recherche globale, Mon espace, connexion | `/notifications`, `/recherche`, `/mon-espace`, `/connexion` |
+| Back-office : tableau de bord, modération des témoignages, rédaction des News | `/admin`, `/admin/temoignages`, `/admin/news` |
+
+Sans `DATABASE_URL`, le site tourne sur des **données de démonstration** (affiches officielles fournies, témoignages fictifs clairement signalés) et propose des comptes de démonstration par rôle sur `/connexion`.
+
+## Base de données Neon
+
+- `db/migrations/0001_schema.sql` — modèle de données complet (UUID, `created_at`/`updated_at`, référentiel biblique canonique indépendant des traductions).
+- `db/migrations/0002_security_workflow.sql` — rôles et permissions, **RLS** (rôle `sage_app` + `app.user_id`), machine à états des témoignages appliquée en base et historisée, notifications déclenchées par les événements métier sans doublons, protection des justificatifs médicaux.
+- `db/tests/security_workflow.sql` — 29 contrôles (gouvernance, confidentialité, notifications).
+
+```bash
+cp .env.example .env.local     # renseigner DATABASE_URL (Neon) et AUTH_SECRET
+npm install
+npm run db:migrate             # applique les migrations
+npm run db:seed                # référentiel + contenus de démonstration (--ref : référentiel seul)
+npm run db:admin -- comite@msa.org "Comité MSA" comite   # crée un compte du comité
+npm run bible:import -- lsg    # Louis Segond 1910 intégrale (domaine public) via api.getbible.net
+npm run dev
+```
+
+Rôles : `super_admin` (technique, sans droit éditorial), `comite` (seul à valider/publier les témoignages), `media` (programmes, vidéos, extraits), `editorial` (seul à publier les News ; niveaux rédacteur / éditeur / responsable), `contributeur`.
+
+## Tests
+
+```bash
+npm test                                         # logique métier (références, répétition espacée, vidéo, gouvernance)
+psql "$DATABASE_URL_TEST" -f db/tests/security_workflow.sql   # RLS et workflow, sur une base de test
+```
+
+## À compléter avant la mise en production
+
+- Remplacer `public/brand/icon.svg` (emblème provisoire) par le logo officiel MSA.
+- Renseigner les URL YouTube réelles des extraits (`VIDEO_ID_A_RENSEIGNER` dans les données de démo).
+- Remplacer les témoignages fictifs par les témoignages validés du comité.
+- Importer la Bible intégrale ; obtenir les licences NEG / Segond 21 avant de les activer.
+- Faire valider la politique de confidentialité (`/confidentialite`).
+- Branchements prévus : envoi push (Web Push/FCM) et e-mail à partir de `notification_deliveries`, stockage des médias (Vercel Blob), synchronisation serveur des données de méditation (tables `user_*` prêtes).
+
+Maquettes de référence : `docs/maquettes/`.

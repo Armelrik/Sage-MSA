@@ -1,0 +1,30 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-sans: "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "Georgia", "Times New Roman", serif;
+}
+
+html { scroll-behavior: smooth; }
+body { @apply bg-msa-mist text-msa-ink antialiased; }
+
+@layer components {
+  .container-page { @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8; }
+  .card { @apply rounded-2xl bg-white shadow-card ring-1 ring-black/5; }
+  .chip { @apply inline-flex items-center rounded-full px-3 py-1 text-sm font-medium transition; }
+  .chip-on { @apply bg-msa-blue text-white; }
+  .chip-off { @apply bg-white text-msa-ink ring-1 ring-slate-200 hover:ring-msa-sky; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-msa-gold disabled:opacity-50; }
+  .btn-primary { @apply bg-msa-blue text-white hover:bg-msa-sky; }
+  .btn-gold { @apply bg-msa-gold text-msa-deep hover:brightness-110; }
+  .btn-ghost { @apply bg-white text-msa-blue ring-1 ring-msa-blue/30 hover:bg-msa-mist; }
+  .input { @apply w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:border-msa-sky focus:ring-2 focus:ring-msa-sky/20; }
+  .label { @apply mb-1 block text-sm font-medium text-msa-ink; }
+  .section-title { @apply text-xl font-bold text-msa-deep sm:text-2xl; }
+  .scripture { @apply font-serif text-[1.08rem] leading-8; }
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }

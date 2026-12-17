@@ -1,0 +1,46 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getSession } from "@/lib/auth";
+import { getDashboardStats } from "@/lib/data";
+import { can, ROLE_LABELS } from "@/lib/permissions";
+import { hasDatabase } from "@/lib/db";
+
+export const metadata = { title: "Administration", robots: { index: false } };
+
+export default async function AdminPage() {
+  const session = await getSession();
+  if (!session) redirect("/connexion?next=/admin");
+  if (!can(session.roles, "dashboard.view")) return <p className="container-page py-16 text-center">Accès réservé aux équipes MSA.</p>;
+  const s = await getDashboardStats(session);
+  const kpis = [
+    ["Témoignages", s.testimonies], ["En attente", s.pending], ["Publiés", s.published], ["Extraits", s.clips], ["Programmes", s.events],
+    ["Églises", s.churches], ["Membres", s.members], ["Actualités", s.news], ["Consultations", s.views], ["Partages", s.shares],
+  ] as const;
+  const tools = [
+    { href: "/admin/temoignages", title: "Modération des témoignages", desc: "Vérifier, demander un complément, valider, publier.", perm: "testimony.review" },
+    { href: "/admin/news", title: "News MSA", desc: "Rédiger, programmer et publier les actualités.", perm: "news.write" },
+    { href: "/extraits", title: "Extraits et vidéos", desc: "Créer un extrait (URL, début, fin) et l'associer aux témoignages.", perm: "media.manage" },
+    { href: "/programmes", title: "Programmes, églises, intervenants", desc: "Gérer le référentiel du réseau.", perm: "events.manage" },
+  ] as const;
+  return (
+    <div className="container-page py-8">
+      <h1 className="section-title">Tableau de bord</h1>
+      <p className="text-sm text-slate-500">{session.name} — {session.roles.map((r) => ROLE_LABELS[r]).join(", ")}{!hasDatabase() ? " · données de démonstration" : ""}</p>
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-5">
+        {kpis.map(([label, value]) => <div key={label} className="card p-4"><p className="text-2xl font-bold text-msa-blue">{value}</p><p className="text-sm text-slate-500">{label}</p></div>)}
+      </div>
+      <h2 className="mb-3 mt-10 text-lg font-semibold text-msa-deep">Outils</h2>
+      <div className="grid gap-4 md:grid-cols-2">
+        {tools.map((t) => {
+          const allowed = can(session.roles, t.perm);
+          return allowed ? (
+            <Link key={t.href} href={t.href} className="card p-5 hover:ring-msa-sky"><p className="font-semibold text-msa-deep">{t.title}</p><p className="text-sm text-slate-500">{t.desc}</p></Link>
+          ) : (
+            <div key={t.href} className="card p-5 opacity-50"><p className="font-semibold">{t.title}</p><p className="text-sm text-slate-500">Non autorisé pour votre rôle.</p></div>
+          );
+        })}
+      </div>
+      <p className="mt-8 text-xs text-slate-500">Gouvernance : seul le comité MSA valide et publie les témoignages ; seule l&apos;équipe éditoriale centrale publie les News. Le rôle technique ne confère aucun droit éditorial. Toutes les décisions sont historisées.</p>
+    </div>
+  );
+}

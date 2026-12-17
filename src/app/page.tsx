@@ -1,0 +1,108 @@
+import Image from "next/image";
+import Link from "next/link";
+import { BookOpen, CalendarDays, Clock, MapPin, Play } from "lucide-react";
+import { UniverseTiles } from "@/components/UniverseTiles";
+import { ClipCard, EventRow, NewsCard, SectionHeader, TestimonyCard } from "@/components/cards";
+import { HomeReadingPlan } from "@/components/HomeReadingPlan";
+import {
+  getCategories, getChurches, getClips, getReadingPlans, getFeaturedEvent, getNews, getPassageText, getSpeakers,
+  getTestimonies, getUpcomingEvents, newsCategoryLabel, seed,
+} from "@/lib/data";
+import { formatRef, refHref } from "@/lib/bible/refs";
+import { formatDate, formatTime } from "@/lib/format";
+
+export const revalidate = 300;
+
+export default async function HomePage() {
+  const [featured, testimonies, clips, news, upcoming, churches, categories, speakers] = await Promise.all([
+    getFeaturedEvent(), getTestimonies(), getClips(), getNews(), getUpcomingEvents(), getChurches(), getCategories(), getSpeakers(),
+  ]);
+  const verse = seed.VERSE_OF_DAY;
+  const verseText = await getPassageText("lsg", verse);
+  const featuredClip = clips[0];
+  const [topNews, ...otherNews] = news;
+  const speaker = speakers.find((s) => featured.speakerIds.includes(s.id));
+
+  return (
+    <>
+      {/* Bannière principale */}
+      <section className="relative overflow-hidden bg-msa-deep text-white">
+        <div className="relative mx-auto aspect-[1100/285] max-h-[420px] w-full max-w-[1600px] min-h-[220px]">
+          <div className="absolute inset-y-0 left-0 w-full lg:w-[74%]">
+            {featured.poster && <Image src={featured.poster} alt={featured.name} fill priority className="object-cover object-left" sizes="(min-width:1024px) 74vw, 100vw" />}
+            <div className="absolute inset-y-0 right-0 hidden w-40 bg-gradient-to-r from-transparent to-msa-deep lg:block" />
+          </div>
+          <div className="absolute inset-y-0 right-0 hidden w-[26%] flex-col justify-center gap-4 pl-4 pr-8 lg:flex">
+            <p className="flex items-center gap-3 text-base xl:text-lg"><CalendarDays className="h-7 w-7" /> {formatDate(featured.startsAt, { weekday: "long", day: "numeric", month: "short", year: "numeric" })}</p>
+            <p className="flex items-center gap-3 text-base xl:text-lg"><Clock className="h-7 w-7" /> {formatTime(featured.startsAt)} – {featured.endsAt ? formatTime(featured.endsAt) : ""} GMT</p>
+            <p className="flex items-center gap-3 text-base xl:text-lg"><MapPin className="h-7 w-7" /> {featured.venue}</p>
+            <Link href={featuredClip ? `/extraits/${featuredClip.slug}` : `/programmes/${featured.slug}`} className="btn btn-gold w-fit px-6 py-3 text-base">
+              <Play className="h-5 w-5 fill-msa-deep" /> Voir l&apos;extrait →
+            </Link>
+          </div>
+        </div>
+        <div className="container-page flex flex-wrap items-center gap-3 py-3 lg:hidden">
+          <p className="text-sm text-white/80">{formatDate(featured.startsAt, { weekday: "long", day: "numeric", month: "long" })} · {featured.venue}</p>
+          <Link href={`/programmes/${featured.slug}`} className="btn btn-gold ml-auto px-4 py-1.5">Voir</Link>
+        </div>
+      </section>
+
+      <div className="container-page -mt-2 py-6 lg:py-8">
+        <UniverseTiles />
+      </div>
+
+      <div className="container-page grid gap-8 lg:grid-cols-[1fr_1fr_340px]">
+        {/* Derniers témoignages */}
+        <section className="lg:col-span-1">
+          <SectionHeader title="Derniers témoignages" href="/temoignages" linkLabel="Voir tous les témoignages" />
+          <div className="space-y-3">
+            {testimonies.slice(0, 3).map((t) => (
+              <TestimonyCard key={t.id} t={t} church={churches.find((c) => c.id === t.churchId)} category={categories.find((c) => c.id === t.categoryIds[0])} />
+            ))}
+            {!testimonies.length && <p className="text-slate-500">Aucun témoignage publié pour l&apos;instant.</p>}
+          </div>
+        </section>
+
+        {/* Extraits récents */}
+        <section>
+          <SectionHeader title="Extraits récents" href="/extraits" linkLabel="Voir tous les extraits" />
+          {featuredClip && <ClipCard c={featuredClip} large speakerName={speakers.find((s) => s.id === featuredClip.speakerId)?.name} />}
+          <div className="mt-3 grid grid-cols-2 gap-3">
+            {clips.slice(1, 3).map((c) => <ClipCard key={c.id} c={c} />)}
+          </div>
+        </section>
+
+        {/* Colonne latérale */}
+        <aside className="space-y-6">
+          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-msa-blue via-msa-deep to-msa-deep p-6 text-white shadow-card">
+            <div className="absolute -bottom-10 -right-10 h-40 w-40 rounded-full bg-msa-gold/30 blur-3xl" />
+            <p className="flex items-center gap-2 text-lg font-semibold"><BookOpen className="h-6 w-6" /> Verset du jour</p>
+            <blockquote className="scripture mt-4 text-center text-xl font-semibold">« {verseText} »</blockquote>
+            <p className="mt-3 text-center"><span className="chip bg-msa-gold/90 px-3 text-sm text-msa-deep">{formatRef(verse)}</span></p>
+            <Link href={refHref(verse)} className="btn mt-5 w-full bg-white/10 ring-1 ring-white/40 hover:bg-white/20">Lire dans la Bible →</Link>
+          </div>
+          <HomeReadingPlan plans={getReadingPlans().map((p) => ({ slug: p.slug, title: p.title, totalDays: p.totalDays }))} />
+        </aside>
+      </div>
+
+      <div className="container-page mt-10 grid gap-8 lg:grid-cols-2">
+        <section>
+          <SectionHeader title="Actualités MSA" href="/news" linkLabel="Voir toutes les actualités" />
+          <div className="grid gap-4 sm:grid-cols-2">
+            {topNews && <NewsCard n={topNews} label={newsCategoryLabel(topNews.category)} featured />}
+            <div className="card divide-y divide-slate-100 p-2">
+              {otherNews.slice(0, 3).map((n) => <NewsCard key={n.id} n={n} label={newsCategoryLabel(n.category)} />)}
+            </div>
+          </div>
+        </section>
+        <section>
+          <SectionHeader title="Prochains programmes" href="/programmes" linkLabel="Tous les programmes" />
+          <div className="card divide-y divide-slate-100 p-2">
+            {upcoming.slice(0, 4).map((e) => <EventRow key={e.id} e={e} />)}
+          </div>
+          {speaker && <p className="mt-3 text-sm text-slate-500">Programmes animés par <Link className="text-msa-sky underline" href={`/intervenants/${speaker.slug}`}>{speaker.name}</Link> et les intervenants invités.</p>}
+        </section>
+      </div>
+    </>
+  );
+}

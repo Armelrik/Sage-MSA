@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Emblème provisoire : à remplacer par le fichier officiel du logo MSA -->
+  <rect width="512" height="512" rx="112" fill="#102F78"/>
+  <path d="M176 120h160a24 24 0 0 1 24 24v168c0 54-46 88-104 104-58-16-104-50-104-104V144a24 24 0 0 1 24-24z" fill="#fff"/>
+  <path d="M256 150c26 30 30 54 14 74 22-6 30-26 26-44 22 26 22 64-6 86h-68c-28-22-26-58-2-82-2 20 8 34 22 40-10-24 0-50 14-74z" fill="#2454B5"/>
+  <rect x="244" y="236" width="24" height="132" rx="6" fill="#102F78"/>
+  <rect x="204" y="268" width="104" height="22" rx="6" fill="#102F78"/>
+  <text x="256" y="462" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="78" fill="#fff">MSA</text>
+</svg>
