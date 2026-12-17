@@ -7,7 +7,7 @@ export function Footer() {
       <div className="container-page grid gap-8 md:grid-cols-4">
         <div className="md:col-span-2">
           <Logo />
-          <p className="mt-4 max-w-md text-sm">La Parole • L&apos;édification • Les témoignages • Les actualités. Plateforme numérique officielle du réseau Maison de Sagesse et d&apos;Adoration.</p>
+          <p className="mt-4 max-w-md text-sm">La Parole • L&apos;édification • Les témoignages • Les actualités. Plateforme numérique du réseau Maison de Sagesse et d&apos;Adoration.</p>
         </div>
         <div className="text-sm">
           <p className="mb-2 font-semibold text-white">Découvrir</p>
@@ -27,7 +27,7 @@ export function Footer() {
           </ul>
         </div>
       </div>
-      <p className="container-page mt-10 text-xs text-white/50">© 2026 Maison de Sagesse et d&apos;Adoration. Une validation éditoriale ne constitue pas une certification médicale.</p>
+      <p className="container-page mt-10 text-xs text-white/50">© 2026 Maison de Sagesse et d&apos;Adoration.</p>
     </footer>
   );
 }
