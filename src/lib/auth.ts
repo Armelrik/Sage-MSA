@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { SignJWT, jwtVerify } from "jose";
 import bcrypt from "bcryptjs";
@@ -39,16 +40,35 @@ export async function createSession(session: Session): Promise<void> {
   });
 }
 
-export async function getSession(): Promise<Session | null> {
+/**
+ * Session courante. Avec la base, le compte est relu à chaque requête :
+ * rôles à jour, compte désactivé ou sessions révoquées → déconnexion immédiate.
+ */
+export const getSession = cache(async (): Promise<Session | null> => {
   const token = (await cookies()).get(COOKIE)?.value;
   if (!token) return null;
+  let payload: Session & { iat?: number };
   try {
-    const { payload } = await jwtVerify(token, secret());
-    return payload as unknown as Session;
+    payload = (await jwtVerify(token, secret())).payload as unknown as Session & { iat?: number };
   } catch {
     return null;
   }
-}
+  if (payload.demo || !hasDatabase()) return payload;
+  try {
+    const row = await withUser(null, async (db) => (await db.query("select * from auth_session($1)", [payload.userId])).rows[0]);
+    if (!row || row.disabled) return null;
+    if (row.valid_after && (payload.iat ?? 0) * 1000 < new Date(row.valid_after).getTime()) return null;
+    const roles = row.roles as { code: Role; level: EditorialLevel | null }[];
+    return {
+      userId: payload.userId,
+      name: row.display_name as string,
+      roles: roles.map((r) => r.code),
+      editorialLevel: roles.find((r) => r.level)?.level ?? undefined,
+    };
+  } catch {
+    return null;
+  }
+});
 
 export async function destroySession(): Promise<void> {
   (await cookies()).delete(COOKIE);

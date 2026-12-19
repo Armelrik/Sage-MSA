@@ -8,6 +8,7 @@ import { TestimonyCard, VerseLink } from "@/components/cards";
 import { ShareButton } from "@/components/ShareButton";
 import { clipDuration, embedUrl, formatTimecode, watchUrl } from "@/lib/video";
 import { formatDate } from "@/lib/format";
+import { TrackView } from "@/components/TrackView";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -27,6 +28,7 @@ export default async function ClipPage({ params }: Props) {
 
   return (
     <div className="container-page grid gap-8 py-8 lg:grid-cols-[1fr_360px]">
+      <TrackView entity="clip" slug={c.slug} />
       <div>
         <div className="relative aspect-video overflow-hidden rounded-2xl bg-black shadow-card">
           {embed ? (

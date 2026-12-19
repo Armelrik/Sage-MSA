@@ -4,6 +4,8 @@ import { getChurches, getModerationQueue } from "@/lib/data";
 import { can, nextStatuses, STATUS_LABELS } from "@/lib/permissions";
 import { formatRef } from "@/lib/bible/refs";
 import { ModerationButtons } from "./ModerationButtons";
+import { TestimonyAttachments } from "./Attachments";
+import { testimonyFiles } from "@/lib/storage";
 
 export const metadata = { title: "Modération des témoignages", robots: { index: false } };
 
@@ -12,6 +14,8 @@ export default async function ModerationPage() {
   if (!session) redirect("/connexion?next=/admin/temoignages");
   if (!can(session.roles, "testimony.review") && !can(session.roles, "media.manage")) return <p className="container-page py-16 text-center">Accès réservé au comité MSA.</p>;
   const [queue, churches] = await Promise.all([getModerationQueue(session), getChurches()]);
+  const files = await testimonyFiles(session, queue.map((t) => t.id)).catch(() => []);
+  const canPublishPhotos = can(session.roles, "testimony.review");
   return (
     <div className="container-page py-8">
       <h1 className="section-title">Modération des témoignages</h1>
@@ -29,6 +33,7 @@ export default async function ModerationPage() {
                 </div>
                 <span className="chip bg-msa-mist text-xs">{STATUS_LABELS[t.status]}</span>
               </div>
+              <TestimonyAttachments files={files.filter((f) => f.testimonyId === t.id)} canPublish={canPublishPhotos} />
               {next.length > 0 ? <ModerationButtons id={t.id} next={next.map((s) => ({ value: s, label: STATUS_LABELS[s] }))} />
                 : <p className="mt-3 text-xs text-slate-400">Aucune action disponible pour votre rôle.</p>}
             </div>

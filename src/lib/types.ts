@@ -54,6 +54,8 @@ export type MsaEvent = {
   poster?: string;
   sessions?: { date: string; label: string }[];
   status: "annonce" | "en_cours" | "termine" | "annule";
+  /** Programme mis en avant sur l'accueil. */
+  featured?: boolean;
 };
 
 /** Référence canonique, indépendante de la traduction. */

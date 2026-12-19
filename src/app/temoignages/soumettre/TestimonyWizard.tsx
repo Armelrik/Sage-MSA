@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
-import { Check, ChevronLeft, ChevronRight, Plus, Trash2 } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, FileText, Loader2, Paperclip, Plus, Trash2 } from "lucide-react";
+import { uploadFile } from "@/lib/upload-client";
 import { submitTestimonyAction, type SubmitState } from "./actions";
 import { parseRef } from "@/lib/bible/refs";
 
@@ -18,6 +19,9 @@ const ASSOC = [
   ["autre", "Autre"],
 ] as const;
 
+type Attachment = { id: string; url: string; name: string; kind: string; medical: boolean; caption?: string };
+const MAX_FILES = 6;
+
 const DRAFT_KEY = "sage-msa:temoignage-brouillon";
 
 const initial = {
@@ -27,10 +31,11 @@ const initial = {
   categoryIds: [] as string[],
   verses: [] as { ref: string; version: string; association: string; note: string }[],
   videoUrl: "", videoStart: "", videoEnd: "",
+  attachments: [] as Attachment[],
   consentPublication: false, consentMedia: false, consentPrivacy: false, website: "",
 };
 
-export function TestimonyWizard({ defaultName, churches, events, speakers, categories }: { defaultName: string; churches: Opt[]; events: Ev[]; speakers: Opt[]; categories: Opt[] }) {
+export function TestimonyWizard({ defaultName, churches, events, speakers, categories, canUpload }: { defaultName: string; churches: Opt[]; events: Ev[]; speakers: Opt[]; categories: Opt[]; canUpload: boolean }) {
   const [step, setStep] = useState(0);
   const [f, setF] = useState({ ...initial, name: defaultName });
   const [result, setResult] = useState<SubmitState | null>(null);
@@ -47,7 +52,7 @@ export function TestimonyWizard({ defaultName, churches, events, speakers, categ
   const err = (k: string) => result?.errors?.[k];
 
   const submit = (asDraft = false) => start(async () => {
-    const r = await submitTestimonyAction({ ...f, asDraft });
+    const r = await submitTestimonyAction({ ...f, attachments: f.attachments.map((a) => ({ id: a.id, caption: a.caption })), asDraft });
     setResult(r);
     if (r.ok) localStorage.removeItem(DRAFT_KEY);
     else if (r.errors) {
@@ -179,9 +184,7 @@ export function TestimonyWizard({ defaultName, churches, events, speakers, categ
               <Field label="Début (hh:mm:ss)"><input className="input" value={f.videoStart} onChange={(e) => set("videoStart", e.target.value)} placeholder="00:42:15" /></Field>
               <Field label="Fin (hh:mm:ss)" error={err("videoEnd")}><input className="input" value={f.videoEnd} onChange={(e) => set("videoEnd", e.target.value)} placeholder="00:45:30" /></Field>
             </div>
-            <div className="rounded-xl border border-dashed border-slate-300 p-4 text-sm text-slate-600">
-              Photos et vidéos : l&apos;envoi de fichiers est stocké de façon privée (Vercel Blob) et n&apos;est visible que du comité. Les justificatifs médicaux ne sont jamais publiés.
-            </div>
+            <Attachments files={f.attachments} onChange={(v) => set("attachments", v)} canUpload={canUpload} />
           </>
         )}
 
@@ -199,6 +202,7 @@ export function TestimonyWizard({ defaultName, churches, events, speakers, categ
             <p><strong>Titre :</strong> {f.title || "—"}</p>
             <p><strong>Église :</strong> {churches.find((c) => c.id === f.churchId)?.name ?? "—"}</p>
             <p><strong>Programme :</strong> {events.find((e) => e.id === f.eventId)?.name ?? "—"}</p>
+            <p><strong>Fichiers joints :</strong> {f.attachments.length || "aucun"}</p>
             <p><strong>Versets :</strong> {f.verses.map((v) => v.ref).filter(Boolean).join(", ") || "—"}</p>
             <p><strong>Publication :</strong> {f.anonymous ? "anonyme" : f.publicName || f.name}</p>
             {result && !result.ok && <p role="alert" className="rounded-lg bg-red-50 p-3 text-red-800">{result.message}</p>}
@@ -216,6 +220,62 @@ export function TestimonyWizard({ defaultName, churches, events, speakers, categ
         )}
       </div>
       {result && !result.ok && step !== 6 && <p role="alert" className="mt-3 text-sm text-red-700">{result.message}</p>}
+    </div>
+  );
+}
+
+function Attachments({ files, onChange, canUpload }: { files: Attachment[]; onChange: (v: Attachment[]) => void; canUpload: boolean }) {
+  const [medical, setMedical] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const add = async (list: FileList | null) => {
+    if (!list?.length) return;
+    setBusy(true); setError("");
+    const added: Attachment[] = [];
+    for (const file of Array.from(list).slice(0, MAX_FILES - files.length)) {
+      try {
+        const r = await uploadFile(file, "testimony", { medical });
+        added.push({ id: r.id, url: r.url, name: r.name, kind: r.kind, medical });
+      } catch (e) { setError(`${file.name} : ${(e as Error).message}`); }
+    }
+    onChange([...files, ...added]);
+    setBusy(false);
+  };
+  return (
+    <div className="rounded-xl border border-dashed border-slate-300 p-4 text-sm">
+      <p className="flex items-center gap-2 font-semibold text-msa-deep"><Paperclip className="h-4 w-4" /> Photos et documents (facultatif)</p>
+      <p className="mt-1 text-slate-600">
+        Photos (JPEG, PNG, WebP) ou PDF, {MAX_FILES} fichiers au plus. Ils restent privés : seuls le comité MSA et vous les voyez.
+        Une photo ne sera publiée qu&apos;avec votre accord (étape suivante). Les justificatifs médicaux ne sont jamais publiés.
+      </p>
+      {files.length > 0 && (
+        <ul className="mt-3 space-y-2">
+          {files.map((a) => (
+            <li key={a.id} className="flex items-center gap-3 rounded-lg bg-white p-2 ring-1 ring-slate-200">
+              {a.kind === "image"
+                // eslint-disable-next-line @next/next/no-img-element
+                ? <img src={a.url} alt="" className="h-12 w-12 rounded object-cover" />
+                : <span className="flex h-12 w-12 items-center justify-center rounded bg-msa-mist"><FileText className="h-5 w-5 text-msa-blue" /></span>}
+              <span className="min-w-0 flex-1">
+                <span className="block truncate">{a.name}</span>
+                {a.medical && <span className="text-xs text-amber-800">Justificatif médical — confidentiel</span>}
+              </span>
+              <button type="button" aria-label={`Retirer ${a.name}`} className="p-2 text-slate-500" onClick={() => onChange(files.filter((x) => x.id !== a.id))}><Trash2 className="h-4 w-4" /></button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {canUpload ? files.length < MAX_FILES && (
+        <div className="mt-3 flex flex-wrap items-center gap-4">
+          <label className={`btn btn-ghost cursor-pointer ${busy ? "pointer-events-none opacity-60" : ""}`}>
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} {busy ? "Envoi…" : "Ajouter des fichiers"}
+            <input type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf" className="sr-only" disabled={busy}
+              onChange={(e) => { const l = e.target.files; void add(l).then(() => { e.target.value = ""; }); }} />
+          </label>
+          <label className="flex items-center gap-2"><input type="checkbox" checked={medical} onChange={(e) => setMedical(e.target.checked)} /> Il s&apos;agit d&apos;un justificatif médical</label>
+        </div>
+      ) : <p className="mt-3 text-slate-500">Connectez-vous pour joindre des fichiers.</p>}
+      {error && <p role="alert" className="mt-2 text-xs text-red-700">{error}</p>}
     </div>
   );
 }

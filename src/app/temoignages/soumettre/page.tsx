@@ -18,6 +18,7 @@ export default async function SubmitPage() {
       )}
       <TestimonyWizard
         defaultName={session?.name ?? ""}
+        canUpload={!!session && !session.demo}
         churches={churches.map((c) => ({ id: c.id, name: c.name }))}
         events={events.map((e) => ({ id: e.id, name: e.name, date: e.startsAt.slice(0, 10), speakerIds: e.speakerIds, churchId: e.churchId, venue: e.venue }))}
         speakers={speakers.map((s) => ({ id: s.id, name: s.name }))}

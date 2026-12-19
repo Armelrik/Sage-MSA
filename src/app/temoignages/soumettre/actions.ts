@@ -35,6 +35,7 @@ const schema = z.object({
   videoUrl: z.string().url("Lien vidéo invalide").optional().or(z.literal("")),
   videoStart: z.string().optional(),
   videoEnd: z.string().optional(),
+  attachments: z.array(z.object({ id: z.string().uuid(), caption: z.string().max(200).optional() })).max(6, "6 fichiers maximum").default([]),
   consentPublication: z.literal(true, { message: "L'autorisation de publication est requise" }),
   consentMedia: z.boolean(),
   consentPrivacy: z.literal(true, { message: "Veuillez accepter la politique de confidentialité" }),

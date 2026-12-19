@@ -155,5 +155,53 @@ select pg_temp.check((select count(*) from media_assets where is_medical_proof) 
 select set_config('app.user_id', (select comite::text from ids), true);
 select pg_temp.check((select count(*) from media_assets where is_medical_proof) = 1, 'justificatif visible pour le comité');
 
+-- Phase 3 : fichiers dans Neon --------------------------------------------------
+set local role sage_app;
+select set_config('app.user_id', (select membre::text from ids), true);
+insert into media_assets (id, kind, url, is_private, uploaded_by, purpose, data, mime, size_bytes)
+values ('00000000-0000-4000-8000-00000000f001', 'image', '/api/media/f001', true, (select membre from ids), 'testimony', '\x00', 'image/jpeg', 1);
+select pg_temp.expect_error($$insert into media_assets (kind, url, is_private, uploaded_by, purpose) values ('image', '/x', false, (select membre from ids), 'public')$$,
+  'un membre ne peut pas envoyer un fichier public');
+update media_assets set is_private = false where id = '00000000-0000-4000-8000-00000000f001';
+select pg_temp.check((select is_private from media_assets where id = '00000000-0000-4000-8000-00000000f001'), 'un membre ne rend pas sa photo publique');
+insert into testimony_media (testimony_id, media_id) values ('00000000-0000-4000-8000-00000000a001', '00000000-0000-4000-8000-00000000f001');
+select set_config('app.user_id', (select autre::text from ids), true);
+select pg_temp.check((select count(*) from media_assets where id = '00000000-0000-4000-8000-00000000f001') = 0, 'photo privée invisible pour un autre membre');
+select pg_temp.expect_error($$insert into testimony_media (testimony_id, media_id) values ('00000000-0000-4000-8000-00000000a001', '00000000-0000-4000-8000-00000000f001')$$,
+  'joindre un fichier au témoignage d''un autre');
+select set_config('app.user_id', (select media::text from ids), true);
+insert into media_assets (kind, url, is_private, uploaded_by, purpose) values ('image', '/api/media/affiche', false, (select media from ids), 'public');
+select pg_temp.check((select count(*) from media_assets where url = '/api/media/affiche') = 1, 'le responsable média envoie une affiche publique');
+select set_config('app.user_id', (select comite::text from ids), true);
+update media_assets set is_private = false where id = '00000000-0000-4000-8000-00000000f001';
+select pg_temp.check(not (select is_private from media_assets where id = '00000000-0000-4000-8000-00000000f001'), 'le comité publie une photo jointe');
+update media_assets set is_private = false, is_medical_proof = false where is_medical_proof;
+select pg_temp.check((select count(*) from media_assets where is_medical_proof and is_private) = 1, 'le comité ne publie pas un justificatif médical');
+
+-- Phase 3 : référentiels et comptes ---------------------------------------------
+select set_config('app.user_id', (select membre::text from ids), true);
+select pg_temp.expect_error($$insert into churches (slug, name, country, city) values ('pirate', 'Pirate', 'CI', 'X')$$, 'un membre ne crée pas d''église');
+select pg_temp.expect_error($$insert into user_roles (user_id, role_id) select (select membre from ids), id from roles where code = 'comite'$$, 'un membre ne s''attribue pas de rôle');
+select pg_temp.check((select count(*) from users) = 1, 'un membre ne voit que son propre compte');
+select set_config('app.user_id', (select media::text from ids), true);
+insert into churches (slug, name, country, city) values ('bouake', 'MSA Bouaké', 'CI', 'Bouaké');
+select pg_temp.check((select count(*) from churches where slug = 'bouake') = 1, 'le responsable média gère les églises');
+select pg_temp.expect_error($$insert into magazine_publications (title, issue_label, published_on, external_url) values ('x', '1', now(), 'https://x')$$, 'le média ne publie pas le BDM');
+select set_config('app.user_id', (select redac::text from ids), true);
+insert into magazine_publications (title, issue_label, published_on, external_url) values ('BDM', 'N° 1', now(), 'https://example.org/bdm');
+select pg_temp.check((select count(*) from magazine_publications) = 1, 'l''équipe éditoriale publie le BDM');
+select set_config('app.user_id', (select tech::text from ids), true);
+insert into user_roles (user_id, role_id) select (select comite from ids), id from roles where code = 'editorial';
+select pg_temp.check((select count(*) from user_roles where user_id = (select comite from ids)) = 3, 'le super admin attribue un rôle');
+select pg_temp.check((select count(*) from testimonies where status <> 'publie') = 0, 'le super admin ne voit pas les témoignages non publiés');
+savepoint last_admin;
+delete from user_roles where user_id = (select tech from ids) and role_id = (select id from roles where code = 'super_admin');
+select pg_temp.expect_error($$set constraints all immediate$$, 'retirer le dernier super administrateur');
+rollback to savepoint last_admin;
+select pg_temp.check((select not disabled and roles::text like '%super_admin%' from auth_session((select tech from ids))), 'auth_session renvoie l''état du compte et ses rôles');
+select pg_temp.check((select admin_stats(30) ? 'testimonies'), 'statistiques accessibles au tableau de bord');
+select set_config('app.user_id', (select membre::text from ids), true);
+select pg_temp.expect_error($$select admin_stats(30)$$, 'statistiques refusées à un membre');
+
 reset role;
 rollback;

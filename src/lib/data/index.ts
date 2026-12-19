@@ -36,7 +36,7 @@ function mapEvent(r: Record<string, unknown>): MsaEvent {
     type: r.type as MsaEvent["type"], description: r.description as string, startsAt: iso(r.starts_at)!, endsAt: iso(r.ends_at),
     city: r.city as string, country: r.country as string, venue: r.venue as string, churchId: (r.church_id as string) ?? undefined,
     speakerIds: (r.speaker_ids as string[]) ?? [], poster: (r.poster_url as string) ?? undefined, status: r.status as MsaEvent["status"],
-    externalOrganizer: (r.external_organizer as string) ?? undefined,
+    externalOrganizer: (r.external_organizer as string) ?? undefined, featured: Boolean(r.featured),
   };
 }
 function mapClip(r: Record<string, unknown>): VideoClip {
@@ -45,7 +45,7 @@ function mapClip(r: Record<string, unknown>): VideoClip {
     platform: r.platform as VideoClip["platform"], sourceUrl: r.url as string, startSeconds: r.start_seconds as number,
     endSeconds: (r.end_seconds as number) ?? undefined, isFullVideo: r.is_full_video as boolean, cover: (r.cover_url as string) ?? "/images/programmes/verites-profondes-presence.jpg",
     eventId: (r.event_id as string) ?? undefined, speakerId: (r.speaker_id as string) ?? undefined, churchId: (r.church_id as string) ?? undefined,
-    date: iso(r.recorded_on)?.slice(0, 10) ?? "", verses: ((r.verses as { b: number; c: number; s: number; e: number | null }[]) ?? []).map((v) => ({ book: bookOsis(v.b), chapter: v.c, verseStart: v.s, verseEnd: v.e ?? undefined })),
+    date: (iso(r.recorded_on) ?? iso(r.created_at))?.slice(0, 10) ?? "", verses: ((r.verses as { b: number; c: number; s: number; e: number | null }[]) ?? []).map((v) => ({ book: bookOsis(v.b), chapter: v.c, verseStart: v.s, verseEnd: v.e ?? undefined })),
     fullDuration: (r.full_duration as string | null) ?? undefined,
   };
 }
@@ -115,7 +115,7 @@ export async function getUpcomingEvents(now = new Date()): Promise<MsaEvent[]> {
 
 export async function getFeaturedEvent(): Promise<MsaEvent> {
   const events = await getEvents();
-  return events.find((e) => e.slug === "pieces-presence-de-dieu-2") ?? events[0];
+  return events.find((e) => e.featured) ?? events.find((e) => e.slug === "pieces-presence-de-dieu-2") ?? events[0];
 }
 
 export const getCategories = cache(async (): Promise<Category[]> =>
@@ -271,6 +271,8 @@ export type TestimonySubmission = {
   categoryIds: string[];
   verses: { book: string; chapter: number; verseStart: number; verseEnd?: number; version: string; association: string; note?: string }[];
   videoUrl?: string; videoStart?: number; videoEnd?: number;
+  /** Fichiers déjà envoyés (stockés dans Neon, privés). */
+  attachments?: { id: string; caption?: string }[];
   consentPublication: boolean; consentMedia: boolean; consentPrivacy: boolean;
   asDraft?: boolean;
 };
@@ -305,6 +307,11 @@ export async function submitTestimony(s: TestimonySubmission, session: Session):
       `insert into consent_records (testimony_id, user_id, publication, media_usage, public_name_choice, privacy_policy_version)
        values ($1,$2,$3,$4,$5,'2026-12')`,
       [id, session.userId, s.consentPublication, s.consentMedia, s.anonymous ? "anonyme" : s.publicName]);
+    for (const a of s.attachments ?? [])
+      await c.query(
+        `insert into testimony_media (testimony_id, media_id, caption)
+         select $1, m.id, $3 from media_assets m where m.id = $2 and m.uploaded_by = $4 and m.purpose = 'testimony'`,
+        [id, a.id, a.caption?.slice(0, 200) || null, session.userId]);
     if (s.videoUrl) {
       // La proposition de minutage est conservée pour le responsable média.
       await c.query("insert into audit_logs (actor_id, action, entity, entity_id, data) values ($1,'clip.proposed','testimony',$2,$3)",

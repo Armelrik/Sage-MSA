@@ -1,8 +1,9 @@
 "use server";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { createSession, destroySession, registerUser, verifyCredentials, DEMO_ACCOUNTS } from "@/lib/auth";
-import { hasDatabase } from "@/lib/db";
+import bcrypt from "bcryptjs";
+import { createSession, destroySession, getSession, hashPassword, registerUser, verifyCredentials, DEMO_ACCOUNTS } from "@/lib/auth";
+import { hasDatabase, withUser } from "@/lib/db";
 import type { Role } from "@/lib/permissions";
 
 export type AuthState = { error?: string };
@@ -51,4 +52,24 @@ export async function demoLoginAction(form: FormData) {
 export async function logoutAction() {
   await destroySession();
   redirect("/");
+}
+
+export type PasswordState = { ok?: boolean; error?: string };
+
+export async function changePasswordAction(_: PasswordState, form: FormData): Promise<PasswordState> {
+  const session = await getSession();
+  if (!session || session.demo || !hasDatabase()) return { error: "Connectez-vous avec un compte réel." };
+  const current = String(form.get("current") ?? "");
+  const next = String(form.get("next") ?? "");
+  if (next.length < 10) return { error: "Le nouveau mot de passe doit faire au moins 10 caractères." };
+  if (next !== String(form.get("confirm") ?? "")) return { error: "Les deux mots de passe ne correspondent pas." };
+  const ok = await withUser(session.userId, async (db) => {
+    const row = (await db.query("select password_hash from users where id = $1", [session.userId])).rows[0];
+    if (!row || !(await bcrypt.compare(current, row.password_hash))) return false;
+    await db.query("select auth_change_password($1)", [await hashPassword(next)]);
+    return true;
+  });
+  if (!ok) return { error: "Mot de passe actuel incorrect." };
+  await createSession({ ...session });
+  return { ok: true };
 }

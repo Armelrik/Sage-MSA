@@ -95,5 +95,9 @@ export async function runDaily() {
   const created = await withSystem(async (c) =>
     Number((await c.query("select create_daily_reminders($1::date, $2, $3) as n",
       [todayIso(), "Méditation du jour", `Prenez un moment avec ${formatRef(m)}.`])).rows[0].n));
-  return { created, ...(await deliverPending()) };
+  // Fichiers privés envoyés mais jamais joints à un témoignage (formulaire abandonné) : supprimés après 7 jours.
+  const cleaned = await withSystem(async (c) => (await c.query(
+    `delete from media_assets m where m.purpose = 'testimony' and m.created_at < now() - interval '7 days'
+       and not exists (select 1 from testimony_media tm where tm.media_id = m.id)`)).rowCount ?? 0);
+  return { created, cleaned, ...(await deliverPending()) };
 }

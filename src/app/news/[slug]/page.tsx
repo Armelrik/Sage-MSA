@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { getArticle, getEvent, newsCategoryLabel } from "@/lib/data";
 import { ShareButton } from "@/components/ShareButton";
 import { formatDate } from "@/lib/format";
+import { TrackView } from "@/components/TrackView";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -19,6 +20,7 @@ export default async function ArticlePage({ params }: Props) {
   const event = n.eventId ? await getEvent(n.eventId) : undefined;
   return (
     <article className="container-page max-w-4xl py-8">
+      <TrackView entity="news" slug={n.slug} />
       <nav className="mb-4 text-sm text-slate-500"><Link href="/news" className="hover:underline">News MSA</Link> / {newsCategoryLabel(n.category)}</nav>
       <h1 className="text-3xl font-bold text-msa-deep sm:text-4xl">{n.title}</h1>
       <p className="mt-3 text-lg text-slate-600">{n.subtitle}</p>

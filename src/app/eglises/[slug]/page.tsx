@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { getCategories, getChurch, getChurches, getClips, getEvents, getNews, getTestimonies, newsCategoryLabel } from "@/lib/data";
 import { ClipCard, EventRow, NewsCard, PageHero, TestimonyCard } from "@/components/cards";
+import { TrackView } from "@/components/TrackView";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -18,6 +19,7 @@ export default async function ChurchPage({ params }: Props) {
   const myNews = news.filter((n) => n.churchId === c.id);
   return (
     <>
+      <TrackView entity="church" slug={c.slug} />
       <PageHero title={c.name} subtitle={`${c.city}, ${c.country} — ${c.description}`} />
       <div className="container-page grid gap-10 py-8 lg:grid-cols-[1fr_380px]">
         <div className="space-y-10">

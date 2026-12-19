@@ -48,6 +48,27 @@ Rôles : `super_admin` (technique, sans droit éditorial), `comite` (seul à val
 - **Rappels** : Vercel Cron quotidien (`vercel.json`) → `/api/cron/deliver` crée les rappels du jour
   (méditation, mémorisation, plans) et envoie push/e-mails ; envoi immédiat après chaque publication.
 
+## Phase 3 — administration et fichiers
+
+Back-office `/admin` (onglets filtrés selon le rôle) :
+
+| Section | Rôle | Contenu |
+|---|---|---|
+| Vidéos `/admin/extraits` | média | lien YouTube/Facebook, vidéo intégrale ou extrait (début/fin), couverture, versets, témoignages liés, publication |
+| Programmes, Églises, Intervenants | média | création/modification/suppression, affiche/logo/photo, programme « à la une » |
+| BDM Magazine `/admin/bdm` | éditorial | éditions avec couverture et PDF hébergé ou lien externe |
+| Comptes `/admin/utilisateurs` | super admin | rôles, niveau éditorial, suspension, mot de passe provisoire, historique |
+| Statistiques `/admin/statistiques` | tableau de bord | témoignages, audience (consultations anonymes), communauté, notifications |
+
+- **Stockage des fichiers dans Neon** (`media_assets.data`, bytea), servis par `/api/media/<id>`.
+  4 Mo par fichier (les photos sont réduites à 2000 px dans le navigateur) ; JPEG, PNG, WebP, PDF vérifiés
+  d'après leur contenu. Fichiers publics mis en cache un an ; pièces jointes privées en `no-store`.
+- **Pièces jointes des témoignages** : jusqu'à 6 photos ou PDF, privées (auteur + comité). Un justificatif médical
+  n'est visible que du comité et ne peut jamais être publié ; le comité peut publier une photo si l'auteur a donné
+  son accord pour les médias. Les fichiers jamais joints sont supprimés par le cron après 7 jours.
+- **Sessions** : rôles et suspension vérifiés en base à chaque requête ; réinitialiser ou changer un mot de passe
+  ferme les autres sessions. Il reste toujours au moins un super administrateur actif (contrainte en base).
+
 ## Tests
 
 ```bash
@@ -57,11 +78,11 @@ psql "$DATABASE_URL_TEST" -f db/tests/security_workflow.sql   # RLS et workflow,
 
 ## À compléter avant la mise en production
 
-- Remplacer `public/brand/icon.svg` (emblème provisoire) par le logo officiel MSA.
+- Remplacer le logo redessiné (`public/brand/`) par le fichier officiel MSA.
 - Renseigner les URL YouTube réelles des extraits (`VIDEO_ID_A_RENSEIGNER` dans les données de démo).
 - Remplacer les témoignages fictifs par les témoignages validés du comité.
 - Importer la Bible intégrale ; obtenir les licences NEG / Segond 21 avant de les activer.
 - Faire valider la politique de confidentialité (`/confidentialite`).
-- Branchements prévus : envoi push (Web Push/FCM) et e-mail à partir de `notification_deliveries`, stockage des médias (Vercel Blob), synchronisation serveur des données de méditation (tables `user_*` prêtes).
+- Surveiller l'espace Neon (0,5 Go sur l'offre gratuite) : le total des fichiers est affiché dans Statistiques.
 
 Maquettes de référence : `docs/maquettes/`.

@@ -7,6 +7,7 @@ import { getCategories, getChurch, getChurches, getClips, getEvent, getSpeakers,
 import { ClipCard, TestimonyCard, NewsCard } from "@/components/cards";
 import { formatDate, formatTime } from "@/lib/format";
 import { newsCategoryLabel } from "@/lib/data";
+import { TrackView } from "@/components/TrackView";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -26,6 +27,7 @@ export default async function EventPage({ params }: Props) {
   const eventNews = news.filter((n) => n.eventId === e.id);
   return (
     <div className="container-page py-8">
+      <TrackView entity="event" slug={e.slug} />
       <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr]">
         <div className="relative aspect-video overflow-hidden rounded-2xl bg-gradient-to-br from-msa-blue to-msa-violet shadow-card">
           {e.poster && <Image src={e.poster} alt={`Affiche — ${e.name}`} fill className="object-cover" priority sizes="(min-width:1024px) 60vw, 100vw" />}

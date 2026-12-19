@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCategories, getChurches, getClips, getEvents, getSpeaker, getTestimonies } from "@/lib/data";
 import { ClipCard, EventRow, TestimonyCard } from "@/components/cards";
+import { TrackView } from "@/components/TrackView";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -19,6 +20,7 @@ export default async function SpeakerPage({ params }: Props) {
   const myClips = clips.filter((c) => c.speakerId === s.id);
   return (
     <div className="container-page py-8">
+      <TrackView entity="speaker" slug={s.slug} />
       <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-center">
         <div className="relative h-32 w-32 overflow-hidden rounded-full bg-msa-blue ring-4 ring-msa-gold/60">
           {s.photo && <Image src={s.photo} alt={s.name} fill className="object-cover" sizes="128px" />}

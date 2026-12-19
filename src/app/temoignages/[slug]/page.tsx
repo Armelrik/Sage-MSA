@@ -2,12 +2,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { BadgeCheck, Building2, CalendarDays, Mic, ShieldAlert } from "lucide-react";
+import { publicTestimonyPhotos } from "@/lib/storage";
+import { hasDatabase } from "@/lib/db";
 import { getCategories, getChurch, getClip, getEvent, getPassageText, getSpeaker, getTestimony } from "@/lib/data";
 import { CategoryPill, ClipCard, VerseLink } from "@/components/cards";
 import { ShareButton } from "@/components/ShareButton";
 import { formatRef } from "@/lib/bible/refs";
 import { formatDate } from "@/lib/format";
 import { versionByCode } from "@/lib/bible/text";
+import { TrackView } from "@/components/TrackView";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -36,9 +39,11 @@ export default async function TestimonyPage({ params }: Props) {
     getCategories(), Promise.all(t.clipIds.map(getClip)), Promise.all(t.verses.map((v) => getPassageText(v.version, v))),
   ]);
   const cats = categories.filter((c) => t.categoryIds.includes(c.id));
+  const photos = hasDatabase() ? await publicTestimonyPhotos(t.id).catch(() => []) : [];
 
   return (
     <article className="container-page grid gap-10 py-8 lg:grid-cols-[1fr_360px]">
+      <TrackView entity="testimony" slug={t.slug} />
       <div>
         <nav className="mb-4 text-sm text-slate-500"><Link href="/temoignages" className="hover:underline">Témoignages</Link> / {cats[0]?.name}</nav>
         <div className="flex flex-wrap gap-2">{cats.map((c, i) => <CategoryPill key={c.id} category={c} index={i} />)}</div>
@@ -53,6 +58,18 @@ export default async function TestimonyPage({ params }: Props) {
         <div className="mt-8 space-y-4 text-[1.05rem] leading-8">
           {t.story.map((p, i) => <p key={i} className={i === 0 && p.startsWith("Exemple de démonstration") ? "rounded-lg bg-amber-50 p-3 text-sm text-amber-900" : ""}>{p}</p>)}
         </div>
+
+        {photos.length > 0 && (
+          <div className={`mt-8 grid gap-3 ${photos.length > 1 ? "sm:grid-cols-2" : ""}`}>
+            {photos.map((p) => (
+              <figure key={p.url}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={p.url} alt={p.caption ?? "Photo jointe au témoignage"} loading="lazy" className="w-full rounded-xl object-cover" />
+                {p.caption && <figcaption className="mt-1 text-sm text-slate-500">{p.caption}</figcaption>}
+              </figure>
+            ))}
+          </div>
+        )}
 
         {t.verses.length > 0 && (
           <section className="mt-10">
