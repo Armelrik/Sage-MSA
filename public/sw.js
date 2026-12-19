@@ -8,8 +8,8 @@ self.addEventListener("push", (event) => {
   event.waitUntil(
     self.registration.showNotification(data.title || "Sage MSA", {
       body: data.body || "",
-      icon: "/brand/icon.svg",
-      badge: "/brand/icon.svg",
+      icon: "/brand/icon-192.png",
+      badge: "/brand/icon-192.png",
       tag: data.tag,
       data: { url: data.url || "/notifications" },
     }),

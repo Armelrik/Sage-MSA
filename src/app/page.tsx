@@ -20,7 +20,7 @@ export default async function HomePage() {
   ]);
   const verse = verseOfDay();
   const verseText = await getPassageText("lsg", verse);
-  const featuredClip = clips[0];
+  const featuredClip = clips.find((c) => c.eventId === featured.id) ?? clips[0];
   const [topNews, ...otherNews] = news;
   const speaker = speakers.find((s) => featured.speakerIds.includes(s.id));
 
@@ -69,7 +69,7 @@ export default async function HomePage() {
           <SectionHeader title="Extraits récents" href="/extraits" linkLabel="Voir tous les extraits" />
           {featuredClip && <ClipCard c={featuredClip} large speakerName={speakers.find((s) => s.id === featuredClip.speakerId)?.name} />}
           <div className="mt-3 grid grid-cols-2 gap-3">
-            {clips.slice(1, 3).map((c) => <ClipCard key={c.id} c={c} />)}
+            {clips.filter((c) => c.id !== featuredClip?.id).slice(0, 2).map((c) => <ClipCard key={c.id} c={c} />)}
           </div>
         </section>
 

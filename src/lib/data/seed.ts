@@ -153,6 +153,12 @@ const PLACEHOLDER = "VIDEO_ID_A_RENSEIGNER";
 
 export const CLIPS: VideoClip[] = [
   {
+    id: id(513), slug: "pieces-presence-de-dieu-partie-2", title: "Les pièces de la présence de Dieu — Partie 2", kind: "predication",
+    description: "Soirée de Vérités Profondes du mardi 15 décembre 2026, avec le Pasteur Jacques Amessan.", platform: "youtube",
+    sourceUrl: yt("Rj9KAf_5dKY"), startSeconds: 0, isFullVideo: true, cover: "/images/programmes/verites-profondes-presence.jpg",
+    eventId: id(301), speakerId: JA, churchId: ABJ, date: "2026-12-15", verses: [],
+  },
+  {
     id: id(501), slug: "onction-prophetique-partie-2", title: "L'onction prophétique sauve des vies — Partie 2", kind: "predication",
     description: "Soirée de Vérités Profondes du mercredi 28 octobre 2026.", platform: "youtube", sourceUrl: yt(PLACEHOLDER),
     startSeconds: 0, fullDuration: "2:43:09", isFullVideo: true, cover: "/images/extraits/onction-prophetique-2.jpg",

@@ -13,7 +13,8 @@
     "db:migrate": "tsx scripts/migrate.ts",
     "db:seed": "tsx scripts/seed.ts",
     "db:admin": "tsx scripts/create-admin.ts",
-    "bible:import": "tsx scripts/import-bible.ts"
+    "bible:import": "tsx scripts/import-bible.ts",
+    "db:clips": "tsx scripts/sync-clips.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",

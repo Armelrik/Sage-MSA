@@ -46,7 +46,7 @@ export default async function ClipPage({ params }: Props) {
           {speaker && <Link href={`/intervenants/${speaker.slug}`} className="text-msa-sky hover:underline">{speaker.name}</Link>} · {formatDate(c.date, { day: "numeric", month: "long", year: "numeric" })}
         </p>
         <div className="mt-4 flex flex-wrap gap-2 text-sm">
-          <span className="chip bg-msa-mist">{c.isFullVideo ? `Vidéo intégrale · ${c.fullDuration ?? ""}` : `Extrait référencé · ${formatTimecode(c.startSeconds)}${c.endSeconds ? ` → ${formatTimecode(c.endSeconds)}` : ""}${duration ? ` (${duration})` : ""}`}</span>
+          <span className="chip bg-msa-mist">{c.isFullVideo ? `Vidéo intégrale${c.fullDuration ? ` · ${c.fullDuration}` : ""}` : `Extrait référencé · ${formatTimecode(c.startSeconds)}${c.endSeconds ? ` → ${formatTimecode(c.endSeconds)}` : ""}${duration ? ` (${duration})` : ""}`}</span>
           <span className="chip bg-msa-mist capitalize">Source : {c.platform}</span>
           {embed && <a href={watchUrl(c.sourceUrl, c.startSeconds)} target="_blank" rel="noopener noreferrer" className="chip chip-off gap-1">Ouvrir sur la plateforme <ExternalLink className="h-3.5 w-3.5" /></a>}
         </div>

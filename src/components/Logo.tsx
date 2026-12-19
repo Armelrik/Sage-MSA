@@ -1,11 +1,11 @@
 import Link from "next/link";
 
-/** Emblème provisoire. Remplacer /brand/icon.svg par le logo officiel MSA. */
+/** Logo Maison de Sagesse et d'Adoration (emblème vectoriel) + nom de la plateforme. */
 export function Logo({ compact = false, light = true }: { compact?: boolean; light?: boolean }) {
   return (
     <Link href="/" className="flex items-center gap-3" aria-label="Sage MSA — accueil">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/brand/icon.svg" alt="" className="h-10 w-10 rounded-xl" />
+      <img src={light ? "/brand/msa-mark-white.svg" : "/brand/msa-mark-blue.svg"} alt="Logo MSA" className="h-11 w-auto lg:h-12" width={43} height={56} />
       {!compact && (
         <span className="leading-tight">
           <span className={`block text-2xl font-bold tracking-tight ${light ? "text-white" : "text-msa-deep"}`}>
