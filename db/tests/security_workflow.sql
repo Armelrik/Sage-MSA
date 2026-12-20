@@ -203,5 +203,20 @@ select pg_temp.check((select admin_stats(30) ? 'testimonies'), 'statistiques acc
 select set_config('app.user_id', (select membre::text from ids), true);
 select pg_temp.expect_error($$select admin_stats(30)$$, 'statistiques refusées à un membre');
 
+-- Application mobile : jetons de notification Expo ------------------------------
+select set_config('app.user_id', (select membre::text from ids), true);
+insert into user_devices (user_id, kind, endpoint) values ((select membre from ids), 'expo', 'ExponentPushToken[test-tel]');
+select set_config('app.user_id', (select autre::text from ids), true);
+select pg_temp.check((select count(*) from user_devices where endpoint = 'ExponentPushToken[test-tel]') = 0, 'un membre ne voit pas les appareils des autres');
+select set_config('app.user_id', '', true);
+select release_expo_token('ExponentPushToken[test-tel]');
+select set_config('app.user_id', (select membre::text from ids), true);
+select pg_temp.check((select count(*) from user_devices where endpoint = 'ExponentPushToken[test-tel]') = 1, 'un visiteur ne retire pas le jeton d''un téléphone');
+select set_config('app.user_id', (select autre::text from ids), true);
+select release_expo_token('ExponentPushToken[test-tel]');
+insert into user_devices (user_id, kind, endpoint) values ((select autre from ids), 'expo', 'ExponentPushToken[test-tel]');
+select set_config('app.user_id', (select membre::text from ids), true);
+select pg_temp.check((select count(*) from user_devices where endpoint = 'ExponentPushToken[test-tel]') = 0, 'le téléphone passe au dernier compte connecté');
+
 reset role;
 rollback;

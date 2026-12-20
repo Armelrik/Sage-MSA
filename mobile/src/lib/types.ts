@@ -1,0 +1,71 @@
+// Formes des réponses de l'API (voir src/lib/api-views.ts côté site).
+export type VerseRef = { book: string; chapter: number; verseStart: number; verseEnd?: number | null };
+
+export type TestimonyCard = {
+  id: string; slug: string; title: string; summary: string; publicName: string; church: string | null;
+  categoryIds: string[]; eventDate: string; publishedAt: string | null; verses: string[]; photo: string | null; qualification: string;
+};
+
+export type TestimonyDetail = {
+  id: string; slug: string; title: string; summary: string; story: string[]; publicName: string; eventDate: string;
+  publishedAt: string | null; qualification: string;
+  church: { slug: string; name: string } | null; event: { slug: string; name: string } | null; speaker: { slug: string; name: string } | null;
+  categories: Category[];
+  verses: { ref: string; refObj: VerseRef; version: string; text: string | null; association: string; note: string | null }[];
+  clips: ClipCard[]; photos: { url: string; caption: string | null }[]; shareUrl: string;
+};
+
+export type ClipCard = {
+  id: string; slug: string; title: string; kind: string; date: string; cover: string | null; isFullVideo: boolean;
+  startSeconds: number; endSeconds: number | null; fullDuration: string | null; verses: string[]; platform: string;
+};
+
+export type ClipDetail = ClipCard & {
+  description: string; sourceUrl: string; embedUrl: string | null; watchUrl: string;
+  speaker: Speaker | null; event: { slug: string; name: string } | null;
+  verseTexts: { ref: string; refObj: VerseRef; text: string | null }[]; testimonies: TestimonyCard[];
+};
+
+export type EventCard = {
+  id: string; slug: string; name: string; series: string | null; theme: string | null; type: string; status: string;
+  startsAt: string; endsAt: string | null; city: string; country: string; venue: string; poster: string | null; church: string | null; featured: boolean;
+};
+
+export type EventDetail = EventCard & { description: string; sessions: { date: string; label: string }[]; speakers: Speaker[]; clips: ClipCard[]; testimonies: TestimonyCard[] };
+
+export type NewsCard = { id: string; slug: string; title: string; subtitle: string; image: string | null; category: string; author: string; publishedAt: string };
+export type NewsDetail = NewsCard & { body: string[]; shareUrl: string };
+
+export type MagazineIssue = { id: string; title: string; issue: string; date: string; description: string; cover: string | null; url: string };
+export type Speaker = { id: string; slug: string; name: string; role: string; photo: string | null };
+export type Category = { id: string; slug: string; name: string };
+export type Book = { osis: string; name: string; abbr: string; chapters: number; testament: "AT" | "NT" };
+
+export type Meta = {
+  churches: { id: string; slug: string; name: string; city: string; country: string; isMain: boolean }[];
+  categories: Category[]; speakers: Speaker[];
+  events: { id: string; name: string; date: string; churchId: string | null; speakerIds: string[]; venue: string }[];
+  books: Book[]; versions: { code: string; name: string; short: string }[];
+  clipKinds: Record<string, string>; eventTypes: Record<string, string>;
+  notificationTypes: { code: string; label: string }[];
+};
+
+export type Passage = { ref: string; refObj: VerseRef; text: string | null };
+
+export type Home = {
+  verseOfDay: Passage; meditation: Passage; featuredEvent: EventCard | null; featuredClip: ClipCard | null;
+  upcoming: EventCard[]; clips: ClipCard[]; testimonies: TestimonyCard[]; news: NewsCard[]; magazine: MagazineIssue | null;
+};
+
+export type Chapter = {
+  version: { code: string; name: string; short: string }; book: { osis: string; name: string; chapters: number };
+  chapter: number; complete: boolean; verses: { verse: number; text: string }[]; testimonies: TestimonyCard[]; clips: ClipCard[];
+};
+
+export type AppNotification = { id: string; kind: string; title: string; body: string; href: string; createdAt: string; read?: boolean };
+export type NotifPrefs = { churchId: string | null; types: Record<string, { inApp: boolean; push: boolean; email: boolean }> };
+
+export type Me = {
+  user: { id: string; name: string; roles: string[] }; unread: number;
+  submissions: { id: string; slug: string; title: string; status: string; statusLabel: string; submittedAt: string | null }[];
+};

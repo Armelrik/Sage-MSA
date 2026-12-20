@@ -1,0 +1,39 @@
+import "server-only";
+import type { Church, MsaEvent, NewsArticle, Speaker, Testimony, VideoClip } from "@/lib/types";
+import { formatRef } from "@/lib/bible/refs";
+import { embedUrl, watchUrl } from "@/lib/video";
+import { abs } from "@/lib/api";
+
+// Représentations JSON envoyées à l'application mobile (images en URL absolue).
+
+export const testimonyCard = (t: Testimony, churches: Church[]) => ({
+  id: t.id, slug: t.slug, title: t.title, summary: t.summary, publicName: t.publicName,
+  church: churches.find((c) => c.id === t.churchId)?.name ?? null,
+  categoryIds: t.categoryIds, eventDate: t.eventDate, publishedAt: t.publishedAt ?? null,
+  verses: t.verses.map((v) => formatRef(v)), photo: abs(t.photo) ?? null, qualification: t.qualification,
+});
+
+export const clipCard = (c: VideoClip) => ({
+  id: c.id, slug: c.slug, title: c.title, kind: c.kind, date: c.date, cover: abs(c.cover) ?? null,
+  isFullVideo: c.isFullVideo, startSeconds: c.startSeconds, endSeconds: c.endSeconds ?? null, fullDuration: c.fullDuration ?? null,
+  verses: c.verses.map((v) => formatRef(v)), platform: c.platform,
+});
+
+export const clipDetail = (c: VideoClip) => ({
+  ...clipCard(c), description: c.description, sourceUrl: c.sourceUrl.replace(/#.*$/, ""),
+  embedUrl: c.platform === "youtube" ? embedUrl(c.sourceUrl, c.startSeconds, c.endSeconds) : null, watchUrl: watchUrl(c.sourceUrl, c.startSeconds), speakerId: c.speakerId ?? null, eventId: c.eventId ?? null,
+  refs: c.verses,
+});
+
+export const eventCard = (e: MsaEvent, churches: Church[]) => ({
+  id: e.id, slug: e.slug, name: e.name, series: e.series ?? null, theme: e.theme ?? null, type: e.type, status: e.status,
+  startsAt: e.startsAt, endsAt: e.endsAt ?? null, city: e.city, country: e.country, venue: e.venue, poster: abs(e.poster) ?? null,
+  church: churches.find((c) => c.id === e.churchId)?.name ?? e.externalOrganizer ?? null, featured: Boolean(e.featured),
+});
+
+export const newsCard = (n: NewsArticle) => ({
+  id: n.id, slug: n.slug, title: n.title, subtitle: n.subtitle, image: abs(n.image) ?? null, category: n.category,
+  author: n.author, publishedAt: n.publishedAt,
+});
+
+export const speakerCard = (s: Speaker) => ({ id: s.id, slug: s.slug, name: s.name, role: s.role, photo: abs(s.photo) ?? null });

@@ -1,0 +1,128 @@
+import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
+import { Image } from "expo-image";
+import { router } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useQuery } from "@tanstack/react-query";
+import Ionicons from "@expo/vector-icons/Ionicons";
+import { api } from "@/lib/api";
+import type { Home } from "@/lib/types";
+import { useAuth } from "@/lib/auth";
+import { formatDate, formatTime } from "@/lib/format";
+import { C, R, S } from "@/lib/theme";
+import { Button, Card, ErrorView, Loading, Screen, Section, s as ui } from "@/components/ui";
+import { ClipItem, EventItem, NewsItem, TestimonyItem } from "@/components/cards";
+
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const LOGO = require("@/assets/images/logo-white.png");
+
+export default function HomeScreen() {
+  const insets = useSafeAreaInsets();
+  const { user } = useAuth();
+  const q = useQuery({ queryKey: ["home"], queryFn: () => api<Home>("/home") });
+  const unread = useQuery({ queryKey: ["me"], queryFn: () => api<{ unread: number }>("/me"), enabled: !!user });
+
+  return (
+    <View style={{ flex: 1, backgroundColor: C.mist }}>
+      <View style={[st.header, { paddingTop: insets.top + S.sm }]}>
+        <Image source={LOGO} style={st.logo} contentFit="contain" alt="MSA" />
+        <View style={{ flex: 1 }}>
+          <Text style={st.brand}>Sage <Text style={{ color: C.gold }}>MSA</Text></Text>
+          <Text style={st.tagline}>Maison de Sagesse et d&apos;Adoration</Text>
+        </View>
+        <Pressable onPress={() => router.push("/recherche")} accessibilityLabel="Rechercher" hitSlop={8} style={st.iconBtn}>
+          <Ionicons name="search" size={22} color={C.white} />
+        </Pressable>
+        <Pressable onPress={() => router.push(user ? "/notifications" : "/connexion")} accessibilityLabel="Notifications" hitSlop={8} style={st.iconBtn}>
+          <Ionicons name="notifications-outline" size={22} color={C.white} />
+          {!!unread.data?.unread && <View style={st.badge}><Text style={st.badgeText}>{unread.data.unread > 9 ? "9+" : unread.data.unread}</Text></View>}
+        </Pressable>
+      </View>
+      {q.isPending ? <Loading /> : q.isError ? <ErrorView error={q.error} onRetry={() => q.refetch()} /> : (
+        <Screen onRefresh={() => Promise.all([q.refetch(), unread.refetch()])}>
+          <Card style={st.verse} onPress={() => router.push("/meditation")} label="Méditation du jour">
+            <Text style={st.kicker}>Verset du jour · {q.data.verseOfDay.ref}</Text>
+            <Text style={[ui.scripture, { color: C.white }]}>« {q.data.verseOfDay.text ?? "…"} »</Text>
+            <View style={st.verseFoot}>
+              <Text style={{ color: C.gold, fontWeight: "700" }}>Méditation du jour : {q.data.meditation.ref}</Text>
+              <Ionicons name="arrow-forward" size={18} color={C.gold} />
+            </View>
+          </Card>
+
+          {q.data.featuredEvent && (
+            <Section title="À la une">
+              <Card style={{ padding: 0, overflow: "hidden" }} onPress={() => router.push(`/programme/${q.data.featuredEvent!.slug}`)} label={q.data.featuredEvent.name}>
+                {q.data.featuredEvent.poster && <Image alt="" source={{ uri: q.data.featuredEvent.poster }} style={st.poster} contentFit="cover" />}
+                <View style={{ padding: S.lg }}>
+                  {q.data.featuredEvent.series && <Text style={st.series}>{q.data.featuredEvent.series}</Text>}
+                  <Text style={ui.h2}>{q.data.featuredEvent.name}</Text>
+                  <Text style={[ui.small, { marginTop: 4 }]}>
+                    {formatDate(q.data.featuredEvent.startsAt, { weekday: "long", day: "numeric", month: "long" })} · {formatTime(q.data.featuredEvent.startsAt)} · {q.data.featuredEvent.venue || q.data.featuredEvent.city}
+                  </Text>
+                </View>
+              </Card>
+            </Section>
+          )}
+
+          {q.data.featuredClip && (
+            <Section title="Prédication" href="/videos">
+              <ClipItem c={q.data.featuredClip} wide />
+            </Section>
+          )}
+
+          <Section title="Témoignages récents" href="/temoignages">
+            {q.data.testimonies.slice(0, 3).map((t) => <TestimonyItem key={t.id} t={t} />)}
+            <Button title="Partager mon témoignage" variant="gold" icon="create-outline" onPress={() => router.push("/partager")} />
+          </Section>
+
+          {q.data.clips.length > 0 && (
+            <Section title="Extraits" href="/videos">
+              <FlatList horizontal data={q.data.clips} keyExtractor={(c) => c.id} renderItem={({ item }) => <ClipItem c={item} />}
+                showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -S.lg }} contentContainerStyle={{ paddingHorizontal: S.lg }} />
+            </Section>
+          )}
+
+          {q.data.upcoming.length > 0 && (
+            <Section title="Prochains programmes" href="/programmes">
+              {q.data.upcoming.slice(0, 3).map((e) => <EventItem key={e.id} e={e} />)}
+            </Section>
+          )}
+
+          {q.data.news.length > 0 && (
+            <Section title="News MSA" href="/news">
+              {q.data.news.slice(0, 3).map((n) => <NewsItem key={n.id} n={n} />)}
+            </Section>
+          )}
+
+          {q.data.magazine && (
+            <Section title="BDM Magazine" href="/bdm">
+              <Card onPress={() => router.push("/bdm")} label="BDM Magazine" style={{ flexDirection: "row", gap: S.md, alignItems: "center" }}>
+                {q.data.magazine.cover ? <Image alt="" source={{ uri: q.data.magazine.cover }} style={st.mag} contentFit="cover" /> : <View style={[st.mag, { backgroundColor: C.blue }]} />}
+                <View style={{ flex: 1 }}>
+                  <Text style={st.series}>{q.data.magazine.issue}</Text>
+                  <Text style={ui.h3}>{q.data.magazine.title}</Text>
+                  <Text style={ui.small}>{formatDate(q.data.magazine.date)}</Text>
+                </View>
+              </Card>
+            </Section>
+          )}
+        </Screen>
+      )}
+    </View>
+  );
+}
+
+const st = StyleSheet.create({
+  header: { backgroundColor: C.deep, flexDirection: "row", alignItems: "center", gap: S.md, paddingHorizontal: S.lg, paddingBottom: S.md },
+  logo: { width: 34, height: 44 },
+  brand: { color: C.white, fontSize: 22, fontWeight: "800" },
+  tagline: { color: "#C9D3EA", fontSize: 12 },
+  iconBtn: { padding: 6 },
+  badge: { position: "absolute", top: 0, right: 0, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: "#E11D48", alignItems: "center", justifyContent: "center", paddingHorizontal: 3 },
+  badgeText: { color: C.white, fontSize: 10, fontWeight: "800" },
+  verse: { backgroundColor: C.blue, borderColor: C.blue, padding: S.xl },
+  kicker: { color: "#C9D3EA", fontSize: 13, fontWeight: "600", marginBottom: S.sm, textTransform: "uppercase", letterSpacing: 0.5 },
+  verseFoot: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: S.lg },
+  poster: { width: "100%", aspectRatio: 4 / 5, maxHeight: 420, backgroundColor: C.deep },
+  series: { color: C.violet, fontWeight: "700", fontSize: 13, marginBottom: 2 },
+  mag: { width: 70, height: 96, borderRadius: R.sm },
+});

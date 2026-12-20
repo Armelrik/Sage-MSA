@@ -23,7 +23,7 @@ Sans `DATABASE_URL`, le site tourne sur des **données de démonstration** (affi
 
 - `db/migrations/0001_schema.sql` — modèle de données complet (UUID, `created_at`/`updated_at`, référentiel biblique canonique indépendant des traductions).
 - `db/migrations/0002_security_workflow.sql` — rôles et permissions, **RLS** (rôle `sage_app` + `app.user_id`), machine à états des témoignages appliquée en base et historisée, notifications déclenchées par les événements métier sans doublons, protection des justificatifs médicaux.
-- `db/tests/security_workflow.sql` — 29 contrôles (gouvernance, confidentialité, notifications).
+- `db/tests/security_workflow.sql` — 50 contrôles (gouvernance, confidentialité, notifications, fichiers, comptes, appareils mobiles).
 
 ```bash
 cp .env.example .env.local     # renseigner DATABASE_URL (Neon) et AUTH_SECRET
@@ -68,6 +68,19 @@ Back-office `/admin` (onglets filtrés selon le rôle) :
   son accord pour les médias. Les fichiers jamais joints sont supprimés par le cron après 7 jours.
 - **Sessions** : rôles et suspension vérifiés en base à chaque requête ; réinitialiser ou changer un mot de passe
   ferme les autres sessions. Il reste toujours au moins un super administrateur actif (contrainte en base).
+
+## Application mobile (Android et iOS)
+
+Le dossier `mobile/` contient l'application Expo (voir `mobile/README.md`). Elle utilise l'API
+JSON `/api/v1` du site, authentifiée par jeton (`Authorization: Bearer`, même session signée que
+le cookie, mêmes contrôles de compte suspendu ou de mot de passe changé) :
+
+- lecture : `home`, `meta`, `testimonies`, `clips`, `events`, `news`, `magazine`, `bible/{version}/{livre}/{chapitre}`, `bible/search`, `meditation`, `search` ;
+- compte : `auth/login`, `auth/register`, `me`, `notifications` (liste, lu, préférences), `push` (jeton Expo) ;
+- contribution : `testimonies` (POST, mêmes règles que le formulaire du site), `upload`.
+
+Les notifications push passent par le service Expo (`user_devices.kind = 'expo'`, migration `0006`),
+en plus du Web Push du site.
 
 ## Tests
 

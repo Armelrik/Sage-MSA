@@ -1,0 +1,73 @@
+{
+  "expo": {
+    "name": "Sage MSA",
+    "slug": "sage-msa",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "sagemsa",
+    "userInterfaceStyle": "light",
+    "description": "La Parole, l'édification, les témoignages et les actualités du réseau Maison de Sagesse et d'Adoration.",
+    "primaryColor": "#102F78",
+    "ios": {
+      "bundleIdentifier": "org.msa.sage",
+      "supportsTablet": true,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSPhotoLibraryUsageDescription": "Sage MSA accède à vos photos uniquement pour joindre des images à votre témoignage.",
+        "NSCameraUsageDescription": "Sage MSA utilise l'appareil photo uniquement pour joindre une photo à votre témoignage."
+      }
+    },
+    "android": {
+      "package": "org.msa.sage",
+      "adaptiveIcon": {
+        "backgroundColor": "#102F78",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "output": "single",
+      "favicon": "./assets/images/favicon.png",
+      "name": "Sage MSA",
+      "themeColor": "#102F78"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#102F78",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 200
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/android-icon-monochrome.png",
+          "color": "#102F78",
+          "defaultChannel": "default"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Sage MSA accède à vos photos uniquement pour joindre des images à votre témoignage.",
+          "cameraPermission": "Sage MSA utilise l'appareil photo uniquement pour joindre une photo à votre témoignage.",
+          "microphonePermission": false
+        }
+      ],
+      "expo-secure-store",
+      "expo-sharing"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    },
+    "extra": {
+      "apiUrl": "https://sage-msa.vercel.app"
+    }
+  }
+}

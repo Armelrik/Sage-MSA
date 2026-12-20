@@ -8,7 +8,27 @@ import { formatRef } from "@/lib/bible/refs";
 // Envoi des notifications push (Web Push / VAPID) et e-mail (Brevo).
 // Chaque canal n'est actif que si ses variables d'environnement sont définies.
 
-const pushReady = () => Boolean(process.env.VAPID_PRIVATE_KEY && process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY);
+const webPushReady = () => Boolean(process.env.VAPID_PRIVATE_KEY && process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY);
+// Les notifications de l'application mobile passent par le service Expo (aucune clé requise).
+const pushReady = () => true;
+
+/** Envoi via le service de notifications Expo (Android et iOS). Renvoie les jetons à supprimer. */
+async function sendExpo(tokens: string[], msg: { title: string; body: string; url: string; tag: string }) {
+  const res = await fetch("https://exp.host/--/api/v2/push/send", {
+    method: "POST",
+    headers: {
+      "content-type": "application/json", accept: "application/json",
+      ...(process.env.EXPO_ACCESS_TOKEN ? { authorization: `Bearer ${process.env.EXPO_ACCESS_TOKEN}` } : {}),
+    },
+    body: JSON.stringify(tokens.map((to) => ({ to, title: msg.title, body: msg.body, sound: "default", data: { url: msg.url, tag: msg.tag }, channelId: "default" }))),
+  });
+  if (!res.ok) throw new Error(`Expo ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  const { data } = (await res.json()) as { data: { status: string; details?: { error?: string } }[] };
+  return {
+    sent: data.filter((t) => t.status === "ok").length,
+    gone: tokens.filter((_, i) => data[i]?.details?.error === "DeviceNotRegistered"),
+  };
+}
 const emailReady = () => Boolean(process.env.BREVO_API_KEY && process.env.EMAIL_FROM);
 
 type Target = { notification_id: string; user_id: string; channel: "push" | "email"; email: string; title: string; body: string; href: string };
@@ -41,7 +61,7 @@ function escapeHtml(s: string) {
 export async function deliverPending(limit = 300): Promise<{ push: number; email: number; failed: number }> {
   const stats = { push: 0, email: 0, failed: 0 };
   if (!hasDatabase() || (!pushReady() && !emailReady())) return stats;
-  if (pushReady()) {
+  if (webPushReady()) {
     const subject = process.env.VAPID_SUBJECT || (SITE_URL.startsWith("https://") ? SITE_URL : "https://sage-msa.vercel.app");
     webpush.setVapidDetails(subject, process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!, process.env.VAPID_PRIVATE_KEY!);
   }
@@ -56,10 +76,21 @@ export async function deliverPending(limit = 300): Promise<{ push: number; email
           await sendEmail(t);
           stats.email++;
         } else {
-          const devices = (await c.query("select id, endpoint, keys from user_devices where user_id = $1 and kind = 'web_push'", [t.user_id])).rows;
-          if (!devices.length) { status = "echec"; error = "aucun appareil"; }
+          const all = (await c.query("select id, kind, endpoint, keys from user_devices where user_id = $1 and kind in ('web_push','expo')", [t.user_id])).rows;
+          const devices = webPushReady() ? all.filter((d) => d.kind === "web_push") : [];
+          const expo = all.filter((d) => d.kind === "expo");
+          if (!devices.length && !expo.length) { status = "echec"; error = "aucun appareil"; }
           const payload = JSON.stringify({ title: t.title, body: t.body, url: t.href, tag: t.notification_id });
           let sent = 0;
+          if (expo.length) {
+            try {
+              const r = await sendExpo(expo.map((d) => d.endpoint), { title: t.title, body: t.body, url: t.href, tag: t.notification_id });
+              sent += r.sent;
+              if (r.gone.length) await c.query("delete from user_devices where kind = 'expo' and endpoint = any($1)", [r.gone]);
+            } catch (e) {
+              error = String((e as Error).message).slice(0, 300);
+            }
+          }
           for (const d of devices) {
             try {
               await webpush.sendNotification({ endpoint: d.endpoint, keys: d.keys }, payload, { TTL: 86400 });
@@ -70,7 +101,7 @@ export async function deliverPending(limit = 300): Promise<{ push: number; email
               error = String((e as Error).message).slice(0, 300);
             }
           }
-          if (devices.length && !sent) status = "echec";
+          if ((devices.length || expo.length) && !sent) status = "echec";
           else if (sent) stats.push++;
         }
       } catch (e) {

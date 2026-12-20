@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { SignJWT, jwtVerify } from "jose";
 import bcrypt from "bcryptjs";
 import { hasDatabase, withUser } from "@/lib/db";
@@ -25,12 +25,18 @@ function secret(): Uint8Array {
   return new TextEncoder().encode(s ?? "sage-msa-demo-secret-ne-pas-utiliser-en-production");
 }
 
-export async function createSession(session: Session): Promise<void> {
-  const token = await new SignJWT({ ...session })
+/** Jeton signé (cookie du site, ou en-tête Authorization de l'application mobile). */
+export async function signSession(session: Session): Promise<string> {
+  const { userId, name, roles, editorialLevel, demo } = session;
+  return new SignJWT({ userId, name, roles, editorialLevel, demo })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime(`${MAX_AGE}s`)
     .sign(secret());
+}
+
+export async function createSession(session: Session): Promise<void> {
+  const token = await signSession(session);
   (await cookies()).set(COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
@@ -45,7 +51,8 @@ export async function createSession(session: Session): Promise<void> {
  * rôles à jour, compte désactivé ou sessions révoquées → déconnexion immédiate.
  */
 export const getSession = cache(async (): Promise<Session | null> => {
-  const token = (await cookies()).get(COOKIE)?.value;
+  const bearer = (await headers()).get("authorization")?.match(/^Bearer\s+(.+)$/i)?.[1];
+  const token = (await cookies()).get(COOKIE)?.value ?? bearer;
   if (!token) return null;
   let payload: Session & { iat?: number };
   try {
