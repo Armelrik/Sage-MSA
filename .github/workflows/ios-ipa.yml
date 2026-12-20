@@ -1,0 +1,84 @@
+# Construit une IPA iOS non signée de l'application mobile et la publie
+# dans une release GitHub. Pour l'installer sur un iPhone, la re-signer
+# (Sideloadly, AltStore…) ou passer par EAS avec un compte Apple Developer.
+name: iOS IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/eager-hawking-95rwhs, main]
+    paths: ["mobile/**", ".github/workflows/ios-ipa.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios-ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ipa:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: mobile
+    env:
+      EXPO_NO_TELEMETRY: "1"
+      EXPO_PUBLIC_API_URL: https://sage-msa.vercel.app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Xcode le plus récent
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          echo "Xcode : $XCODE"
+          sudo xcode-select -s "$XCODE/Contents/Developer"
+          xcodebuild -version
+
+      - name: Dépendances
+        run: npm ci
+
+      - name: Projet iOS (expo prebuild + CocoaPods)
+        run: npx expo prebuild --platform ios --clean
+
+      - name: Compilation (Release, sans signature)
+        run: |
+          cd ios
+          WS=$(ls -d *.xcworkspace | head -1)
+          SCHEME="${WS%.xcworkspace}"
+          echo "Workspace : $WS / schéma : $SCHEME"
+          set -o pipefail
+          xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release \
+            -sdk iphoneos -destination "generic/platform=iOS" \
+            -archivePath "$RUNNER_TEMP/SageMSA.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            archive | tail -200
+
+      - name: Paquet IPA
+        run: |
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R "$RUNNER_TEMP/SageMSA.xcarchive/Products/Applications/"*.app "$RUNNER_TEMP/ipa/Payload/"
+          cd "$RUNNER_TEMP/ipa" && zip -qry SageMSA-unsigned.ipa Payload
+          ls -lh SageMSA-unsigned.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SageMSA-ios-ipa
+          path: ${{ runner.temp }}/ipa/SageMSA-unsigned.ipa
+
+      - name: Release GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="ios-build-${{ github.run_number }}"
+          gh release create "$TAG" "$RUNNER_TEMP/ipa/SageMSA-unsigned.ipa" \
+            --repo "${{ github.repository }}" --target "${{ github.sha }}" --prerelease \
+            --title "Sage MSA iOS — build ${{ github.run_number }} (non signée)" \
+            --notes "IPA iOS non signée générée depuis ${{ github.sha }}. À re-signer (Sideloadly, AltStore) pour l'installer sur un iPhone, ou à construire avec EAS et un compte Apple Developer pour TestFlight / App Store."
