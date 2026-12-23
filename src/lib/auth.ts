@@ -85,16 +85,58 @@ export async function hashPassword(password: string): Promise<string> {
   return bcrypt.hash(password, 12);
 }
 
-export async function verifyCredentials(email: string, password: string): Promise<Session | null> {
+/** Adresse du client (derrière le proxy Vercel), pour limiter les tentatives par IP. */
+async function clientIp(): Promise<string> {
+  try {
+    const h = await headers();
+    return (h.get("x-forwarded-for")?.split(",")[0] ?? h.get("x-real-ip") ?? "").trim().slice(0, 64);
+  } catch {
+    return "";
+  }
+}
+
+export const THROTTLED = "throttled" as const;
+export const THROTTLE_MESSAGE = "Trop de tentatives de connexion. Réessayez dans 15 minutes.";
+
+/**
+ * Vérifie l'e-mail et le mot de passe. Après 8 échecs en 15 minutes pour un même
+ * e-mail (ou 40 depuis une même adresse IP), les tentatives sont refusées.
+ */
+export async function verifyCredentials(email: string, password: string): Promise<Session | null | typeof THROTTLED> {
   if (!hasDatabase()) return null;
+  const ip = await clientIp();
   return withUser(null, async (db) => {
+    if ((await db.query("select auth_throttled($1, $2) as t", [email, ip])).rows[0]?.t) return THROTTLED;
     const { rows } = await db.query("select * from auth_lookup($1)", [email]);
     const user = rows[0] as { id: string; password_hash: string; disabled: boolean } | undefined;
     // Comparaison effectuée même si l'utilisateur n'existe pas (temps constant approximatif)
     const ok = await bcrypt.compare(password, user?.password_hash ?? "$2a$12$invalidinvalidinvalidinvalidinvalidinvalidinvalidinv");
-    if (!user || !ok || user.disabled) return null;
+    if (!user || !ok || user.disabled) {
+      await db.query("select auth_record_failure($1, $2)", [email, ip]);
+      return null;
+    }
+    await db.query("select auth_clear_failures($1)", [email]);
     return loadSession(db, user.id);
   });
+}
+
+/**
+ * Supprime le compte connecté après vérification du mot de passe : témoignages non
+ * publiés et fichiers privés effacés, témoignages publiés conservés sans coordonnées.
+ */
+export async function deleteAccount(session: Session, password: string): Promise<{ ok: true } | { error: string }> {
+  if (session.demo || !hasDatabase()) return { error: "Mode démonstration : aucun compte à supprimer." };
+  try {
+    return await withUser(session.userId, async (db) => {
+      const hash = (await db.query("select password_hash from users where id = app_uid()")).rows[0]?.password_hash as string | undefined;
+      if (!hash || !(await bcrypt.compare(password, hash))) return { error: "Mot de passe incorrect." };
+      await db.query("select auth_delete_account()");
+      return { ok: true as const };
+    });
+  } catch (e) {
+    if (/super administrateur/i.test(e instanceof Error ? e.message : "")) return { error: "Vous êtes le dernier super administrateur : attribuez d'abord ce rôle à un autre compte." };
+    return { error: "La suppression a échoué. Réessayez ou contactez l'équipe MSA." };
+  }
 }
 
 export async function registerUser(input: { email: string; password: string; name: string; churchId: string | null }): Promise<Session> {

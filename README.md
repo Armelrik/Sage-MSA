@@ -23,7 +23,7 @@ Sans `DATABASE_URL`, le site tourne sur des **données de démonstration** (affi
 
 - `db/migrations/0001_schema.sql` — modèle de données complet (UUID, `created_at`/`updated_at`, référentiel biblique canonique indépendant des traductions).
 - `db/migrations/0002_security_workflow.sql` — rôles et permissions, **RLS** (rôle `sage_app` + `app.user_id`), machine à états des témoignages appliquée en base et historisée, notifications déclenchées par les événements métier sans doublons, protection des justificatifs médicaux.
-- `db/tests/security_workflow.sql` — 57 contrôles (bibliothèque, gouvernance, confidentialité, notifications, fichiers, comptes, appareils mobiles).
+- `db/tests/security_workflow.sql` — 67 contrôles (bibliothèque, gouvernance, confidentialité, notifications, fichiers, comptes, appareils mobiles).
 
 ```bash
 cp .env.example .env.local     # renseigner DATABASE_URL (Neon) et AUTH_SECRET
@@ -97,13 +97,22 @@ npm test                                         # logique métier (références
 psql "$DATABASE_URL_TEST" -f db/tests/security_workflow.sql   # RLS et workflow, sur une base de test
 ```
 
-## À compléter avant la mise en production
+## Mise en production
 
+Déjà en place :
+- connexion limitée à 8 échecs par e-mail (40 par adresse IP) toutes les 15 minutes, sur le site et l'API ;
+- suppression du compte par l'utilisateur (Mon espace, site et application ; `DELETE /api/v1/me`) — exigée par l'App Store et Google Play ;
+- l'API `/api/v1` n'accepte que le jeton Bearer (le cookie du site y est ignoré, pas de CSRF possible) ;
+- page d'erreur, politique de confidentialité couvrant l'application, fiche des stores dans `mobile/STORE.md`.
+
+Reste à faire par MSA :
 - Remplacer le logo redessiné (`public/brand/`) par le fichier officiel MSA.
-- Renseigner les URL YouTube réelles des extraits (`VIDEO_ID_A_RENSEIGNER` dans les données de démo).
-- Remplacer les témoignages fictifs par les témoignages validés du comité.
-- Importer la Bible intégrale ; obtenir les licences NEG / Segond 21 avant de les activer.
-- Faire valider la politique de confidentialité (`/confidentialite`).
+- Remplacer les contenus de démonstration encore en ligne : témoignages fictifs, programmes passés, lien BDM `bdm-magazine.example`, extraits vidéo.
+- Ajouter les livres Sophos (Administration → Sophos).
+- Faire valider la politique de confidentialité (`/confidentialite`) puis retirer l'avertissement ; renseigner `NEXT_PUBLIC_CONTACT_EMAIL` (adresse de contact affichée).
+- E-mails de notification : renseigner `BREVO_API_KEY` et `EMAIL_FROM` (la colonne « E-mail » des préférences n'apparaît qu'ensuite).
+- Obtenir les licences NEG / Segond 21 avant de les activer.
+- Application : comptes Apple Developer (99 $/an) et Google Play (25 $), puis `eas init`, `eas build` et `eas submit` (voir `mobile/README.md`).
 - Surveiller l'espace Neon (0,5 Go sur l'offre gratuite) : le total des fichiers est affiché dans Statistiques.
 
 Maquettes de référence : `docs/maquettes/`.

@@ -104,6 +104,12 @@ export default function PlusScreen() {
       </Section>
 
       {user && <Button title="Se déconnecter" variant="ghost" icon="log-out-outline" onPress={confirmLogout} style={{ marginTop: S.xl }} />}
+      {user && (
+        <Text style={[ui.small, { textAlign: "center", marginTop: S.lg, color: C.danger, textDecorationLine: "underline" }]}
+          onPress={() => router.push("/supprimer-compte")} accessibilityRole="link">
+          Supprimer mon compte
+        </Text>
+      )}
       <Text style={[ui.small, { textAlign: "center", marginTop: S.lg }]}>Sage MSA · version {Constants.expoConfig?.version ?? "1.0.0"}</Text>
     </Screen>
   );

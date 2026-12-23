@@ -234,5 +234,28 @@ select pg_temp.check((select count(*) from books) = 1 and (select slug from book
 select set_config('app.user_id', (select membre::text from ids), true);
 select pg_temp.check((select count(*) from notifications where type_code = 'sophos' and body = 'Nouveau livre : Livre publié') = 1, 'un nouveau livre est annoncé aux abonnés');
 
+-- Mise en production : tentatives de connexion et suppression de compte ------------
+select set_config('app.user_id', '', true);
+select pg_temp.expect_error($$select count(*) from auth_failures$$, 'les traces de connexion ne sont pas lisibles');
+select auth_record_failure('cible@exemple.ci', '10.0.0.1') from generate_series(1, 7);
+select pg_temp.check(not auth_throttled('cible@exemple.ci', '10.0.0.2'), '7 échecs : connexion encore permise');
+select auth_record_failure('cible@exemple.ci', '10.0.0.1');
+select pg_temp.check(auth_throttled('CIBLE@exemple.ci', '10.0.0.2'), '8 échecs : connexion bloquée pour cet e-mail');
+select pg_temp.check(not auth_throttled('autre@exemple.ci', '10.0.0.2'), 'un autre e-mail n''est pas bloqué');
+select auth_clear_failures('cible@exemple.ci');
+select pg_temp.check(not auth_throttled('cible@exemple.ci', '10.0.0.2'), 'une connexion réussie efface le compteur');
+select pg_temp.expect_error($$select auth_delete_account()$$, 'un visiteur ne supprime aucun compte');
+select set_config('app.user_id', (select membre::text from ids), true);
+select auth_delete_account();
+select set_config('app.user_id', (select comite::text from ids), true);
+select pg_temp.check((select count(*) from testimonies where contributor_id = (select membre from ids)) = 0, 'compte supprimé : plus aucun témoignage rattaché');
+select pg_temp.check((select count(*) from testimonies where contributor_email = '' and status = 'publie') = (select count(*) from testimonies where status = 'publie' and contributor_email = ''), 'témoignages publiés conservés sans coordonnées');
+select set_config('app.user_id', (select tech::text from ids), true);
+select pg_temp.check((select count(*) from users where id = (select membre from ids)) = 0, 'le compte n''existe plus');
+savepoint dernier_admin;
+select auth_delete_account();
+select pg_temp.expect_error($$set constraints all immediate$$, 'le dernier super administrateur ne supprime pas son compte');
+rollback to savepoint dernier_admin;
+
 reset role;
 rollback;

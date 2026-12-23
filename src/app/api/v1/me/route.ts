@@ -1,4 +1,4 @@
-import { getSession } from "@/lib/auth";
+import { deleteAccount, getSession } from "@/lib/auth";
 import { getMySubmissions } from "@/lib/data";
 import { unreadCount } from "@/lib/notify/server";
 import { STATUS_LABELS } from "@/lib/permissions";
@@ -13,4 +13,14 @@ export async function GET() {
     unread,
     submissions: subs.map((t) => ({ id: t.id, slug: t.slug, title: t.title, status: t.status, statusLabel: STATUS_LABELS[t.status], submittedAt: t.submittedAt ?? null })),
   });
+}
+
+/** Suppression définitive du compte connecté (mot de passe requis). */
+export async function DELETE(req: Request) {
+  const session = await getSession();
+  if (!session) return fail("Non connecté.", 401);
+  const body = (await req.json().catch(() => null)) as { password?: unknown } | null;
+  if (typeof body?.password !== "string" || !body.password) return fail("Mot de passe requis.");
+  const r = await deleteAccount(session, body.password);
+  return "error" in r ? fail(r.error, r.error === "Mot de passe incorrect." ? 403 : 400) : ok({ ok: true });
 }

@@ -1,0 +1,49 @@
+# Sage MSA — fiches App Store et Google Play
+
+## Identité
+- Nom : **Sage MSA** — sous-titre : *Témoignages, Bible et prédications*
+- Identifiant : `org.msa.sage` (iOS et Android). À vérifier à la création dans App Store Connect : il doit être libre.
+- Catégorie : Style de vie (Apple) / Style de vie (Google). Catégorie secondaire : Livres et références.
+- Classification : 4+ / PEGI 3 (pas de contenu sensible ; témoignages modérés par le comité avant publication).
+- Langue : français.
+- Politique de confidentialité : https://sage-msa.vercel.app/confidentialite
+- URL d'assistance : https://sage-msa.vercel.app (à remplacer par une page ou une adresse de contact MSA).
+
+## Description courte (Google, 80 caractères)
+Témoignages, Bible, prédications et vie des églises MSA, au même endroit.
+
+## Description
+Sage MSA est l'application de la Maison de Sagesse et d'Adoration.
+
+• Témoignages : lisez ce que Dieu fait dans la vie des membres du réseau, vérifiés par le comité MSA, et partagez le vôtre (photos, documents, versets, lien de la prédication).
+• Bible : Louis Segond, Martin, Darby et King James Française ; recherche ; témoignages et prédications liés à chaque chapitre.
+• Vidéos : prédications, services prophétiques, enseignements et moments forts.
+• Bibliothèque Sophos : les livres du Pasteur Jacques Amessan.
+• Méditation du jour : passage, observation, interprétation, application, prière.
+• Programmes, News MSA et BDM Magazine.
+• Mon temps : suivez votre temps d'utilisation, fixez-vous un objectif quotidien, des pauses et une heure de coucher.
+• Notifications selon vos préférences et votre église.
+
+## Mots-clés (Apple, 100 caractères)
+MSA,témoignage,Bible,prédication,église,méditation,Amessan,Sophos,prière,Abidjan
+
+## Confidentialité (App Store « Données collectées » / Google « Sécurité des données »)
+| Donnée | Collectée | Liée au compte | Usage |
+|---|---|---|---|
+| Nom, e-mail | Oui | Oui | Fonctionnement de l'app (compte) |
+| Contenu utilisateur (témoignages, photos, documents) | Oui | Oui | Fonctionnement de l'app |
+| Identifiant d'appareil (jeton de notification) | Oui, si les notifications sont activées | Oui | Notifications |
+| Temps d'utilisation, journal de méditation | Non (restent sur le téléphone) | — | — |
+| Données de localisation, contacts, publicité, pistage | Non | — | — |
+
+Chiffrement en transit : oui (HTTPS). Suppression du compte : dans l'application (Mon espace → Supprimer mon compte) et sur le site.
+
+## Notes pour la revue Apple / Google
+- Compte de test : fournir l'e-mail et le mot de passe d'un compte contributeur (par exemple test@msa.com) dans le champ prévu, **pas dans ce dépôt**.
+- Les témoignages soumis passent par le comité avant publication (modération humaine).
+- Le contenu (vidéos YouTube, livres) appartient au ministère MSA.
+
+## Visuels à préparer
+- Captures iPhone 6,9" (1320 × 2868) et 6,5" (1284 × 2778), iPad 13" si `supportsTablet` reste activé ; captures Android téléphone (1080 × 1920 minimum).
+- Bannière Google Play 1024 × 500.
+- L'icône 1024 × 1024 est dans `assets/images/icon.png`.

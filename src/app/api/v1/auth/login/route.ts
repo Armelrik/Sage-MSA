@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { signSession, verifyCredentials } from "@/lib/auth";
+import { signSession, verifyCredentials, THROTTLED, THROTTLE_MESSAGE } from "@/lib/auth";
 import { hasDatabase } from "@/lib/db";
 import { fail, ok } from "@/lib/api";
 
@@ -10,6 +10,7 @@ export async function POST(req: Request) {
   const parsed = body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return fail("E-mail ou mot de passe manquant.");
   const session = await verifyCredentials(parsed.data.email, parsed.data.password);
+  if (session === THROTTLED) return fail(THROTTLE_MESSAGE, 429);
   if (!session) return fail("E-mail ou mot de passe incorrect.", 401);
   return ok({ token: await signSession(session), user: { id: session.userId, name: session.name, roles: session.roles } });
 }

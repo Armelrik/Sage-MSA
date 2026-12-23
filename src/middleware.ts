@@ -11,7 +11,12 @@ const CORS = {
 
 export function middleware(req: NextRequest) {
   if (req.method === "OPTIONS") return new NextResponse(null, { status: 204, headers: CORS });
-  const res = NextResponse.next();
+  // Le cookie de session du site n'est jamais pris en compte ici : seul le jeton
+  // Bearer authentifie, ce qui empêche toute requête intersite (CSRF) d'agir au
+  // nom d'un visiteur connecté au site.
+  const headers = new Headers(req.headers);
+  headers.delete("cookie");
+  const res = NextResponse.next({ request: { headers } });
   for (const [k, v] of Object.entries(CORS)) res.headers.set(k, v);
   return res;
 }

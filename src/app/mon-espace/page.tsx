@@ -8,7 +8,9 @@ import { ROLE_LABELS, STATUS_LABELS, can } from "@/lib/permissions";
 import { logoutAction } from "@/app/connexion/actions";
 import { PersonalSummary } from "@/components/PersonalSummary";
 import { NotificationPreferences } from "@/components/NotificationPreferences";
+import { emailReady } from "@/lib/notify/deliver";
 import { ChangePassword } from "@/components/ChangePassword";
+import { DeleteAccount } from "@/components/DeleteAccount";
 
 export const metadata = { title: "Mon espace", robots: { index: false } };
 
@@ -47,8 +49,9 @@ export default async function MySpacePage() {
           <PersonalSummary />
         </div>
         <aside id="preferences" className="space-y-6">
-          <NotificationPreferences synced={synced} churches={churches.map((c) => ({ id: c.id, name: c.name }))} />
+          <NotificationPreferences synced={synced} emailEnabled={emailReady()} churches={churches.map((c) => ({ id: c.id, name: c.name }))} />
           {synced && <ChangePassword />}
+          {synced && <DeleteAccount />}
         </aside>
       </div>
     </div>

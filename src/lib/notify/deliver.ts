@@ -29,7 +29,7 @@ async function sendExpo(tokens: string[], msg: { title: string; body: string; ur
     gone: tokens.filter((_, i) => data[i]?.details?.error === "DeviceNotRegistered"),
   };
 }
-const emailReady = () => Boolean(process.env.BREVO_API_KEY && process.env.EMAIL_FROM);
+export const emailReady = () => Boolean(process.env.BREVO_API_KEY && process.env.EMAIL_FROM);
 
 type Target = { notification_id: string; user_id: string; channel: "push" | "email"; email: string; title: string; body: string; href: string };
 

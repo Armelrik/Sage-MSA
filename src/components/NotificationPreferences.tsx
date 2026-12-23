@@ -13,7 +13,8 @@ const PUSH_MSG: Record<string, string> = {
   error: "L'activation a échoué. Réessayez plus tard.",
 };
 
-export function NotificationPreferences({ synced, churches }: { synced: boolean; churches: { id: string; name: string }[] }) {
+export function NotificationPreferences({ synced, churches, emailEnabled = false }: { synced: boolean; churches: { id: string; name: string }[]; emailEnabled?: boolean }) {
+  const cols = COLS.filter(([c]) => c !== "email" || emailEnabled);
   const [prefs, setPrefs] = useState<NotifPrefs>({ churchId: null, types: {} });
   const [status, setStatus] = useState("");
   const [pushOn, setPushOn] = useState(false);
@@ -57,12 +58,12 @@ export function NotificationPreferences({ synced, churches }: { synced: boolean;
       <p className="mt-1 text-xs text-slate-500">Désactiver une notification n&apos;empêche jamais de consulter les contenus.</p>
       {!synced && <p className="mt-2 rounded-lg bg-amber-50 p-2 text-xs text-amber-800">Connectez-vous pour recevoir les notifications push et e-mail.</p>}
       <table className="mt-4 w-full text-sm">
-        <thead><tr className="text-left text-xs text-slate-500"><th className="pb-2 font-normal">Type</th>{COLS.map(([, l]) => <th key={l} className="font-normal">{l}</th>)}</tr></thead>
+        <thead><tr className="text-left text-xs text-slate-500"><th className="pb-2 font-normal">Type</th>{cols.map(([, l]) => <th key={l} className="font-normal">{l}</th>)}</tr></thead>
         <tbody>
           {NOTIF_TYPES.map(([k, label]) => (
             <tr key={k} className="border-t border-slate-100">
               <td className="py-2">{label}</td>
-              {COLS.map(([c, l]) => (
+              {cols.map(([c, l]) => (
                 <td key={c}><input type="checkbox" aria-label={`${label} — ${l}`} disabled={!synced && c !== "inApp"} checked={get(k)[c]} onChange={(e) => setCell(k, c, e.target.checked)} /></td>
               ))}
             </tr>

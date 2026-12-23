@@ -2,7 +2,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import bcrypt from "bcryptjs";
-import { createSession, destroySession, getSession, hashPassword, registerUser, verifyCredentials, DEMO_ACCOUNTS } from "@/lib/auth";
+import { createSession, destroySession, getSession, hashPassword, registerUser, verifyCredentials, deleteAccount, DEMO_ACCOUNTS, THROTTLED, THROTTLE_MESSAGE } from "@/lib/auth";
 import { hasDatabase, withUser } from "@/lib/db";
 import type { Role } from "@/lib/permissions";
 
@@ -15,6 +15,7 @@ export async function loginAction(_: AuthState, form: FormData): Promise<AuthSta
   const password = String(form.get("password") ?? "");
   if (!hasDatabase()) return { error: "Aucune base Neon configurée : utilisez un compte de démonstration ci-dessous." };
   const session = await verifyCredentials(email, password);
+  if (session === THROTTLED) return { error: THROTTLE_MESSAGE };
   if (!session) return { error: "E-mail ou mot de passe incorrect." };
   await createSession(session);
   redirect(safeNext(form.get("next")));
@@ -72,4 +73,14 @@ export async function changePasswordAction(_: PasswordState, form: FormData): Pr
   if (!ok) return { error: "Mot de passe actuel incorrect." };
   await createSession({ ...session });
   return { ok: true };
+}
+
+export async function deleteAccountAction(_: PasswordState, form: FormData): Promise<PasswordState> {
+  const session = await getSession();
+  if (!session || session.demo || !hasDatabase()) return { error: "Connectez-vous avec un compte réel." };
+  if (String(form.get("confirm") ?? "").trim().toUpperCase() !== "SUPPRIMER") return { error: "Tapez SUPPRIMER pour confirmer." };
+  const r = await deleteAccount(session, String(form.get("password") ?? ""));
+  if ("error" in r) return { error: r.error };
+  await destroySession();
+  redirect("/?compte-supprime=1");
 }
