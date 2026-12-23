@@ -1,12 +1,12 @@
-import { getChurches, getClips, getFeaturedEvent, getMagazine, getNews, getPassageText, getPublishedTestimonies, getUpcomingEvents } from "@/lib/data";
+import { getBooks, getChurches, getClips, getFeaturedEvent, getMagazine, getNews, getPassageText, getPublishedTestimonies, getUpcomingEvents } from "@/lib/data";
 import { meditationOfDay, verseOfDay } from "@/lib/daily";
 import { formatRef } from "@/lib/bible/refs";
 import { ok, abs } from "@/lib/api";
-import { clipCard, eventCard, newsCard, testimonyCard } from "@/lib/api-views";
+import { bookCard, clipCard, eventCard, newsCard, testimonyCard } from "@/lib/api-views";
 
 export async function GET() {
-  const [featured, upcoming, clips, testimonies, news, magazine, churches] = await Promise.all([
-    getFeaturedEvent(), getUpcomingEvents(), getClips(), getPublishedTestimonies(), getNews(), getMagazine(), getChurches(),
+  const [featured, upcoming, clips, testimonies, news, magazine, churches, books] = await Promise.all([
+    getFeaturedEvent(), getUpcomingEvents(), getClips(), getPublishedTestimonies(), getNews(), getMagazine(), getChurches(), getBooks(),
   ]);
   const vod = verseOfDay();
   const med = meditationOfDay();
@@ -21,6 +21,7 @@ export async function GET() {
     clips: clips.filter((c) => c.id !== featuredClip?.id).slice(0, 8).map(clipCard),
     testimonies: testimonies.slice(0, 6).map((t) => testimonyCard(t, churches)),
     news: news.slice(0, 4).map(newsCard),
+    books: books.slice(0, 8).map(bookCard),
     magazine: magazine[0] ? { ...magazine[0], cover: abs(magazine[0].cover) ?? null, url: abs(magazine[0].url) } : null,
   }, { cache: 60 });
 }

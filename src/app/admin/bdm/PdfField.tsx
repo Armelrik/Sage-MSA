@@ -4,7 +4,7 @@ import { FileUp, Loader2 } from "lucide-react";
 import { uploadFile } from "@/lib/upload-client";
 
 /** Édition en PDF (hébergée dans Neon, 4 Mo max) ou lien externe. */
-export function PdfField({ value }: { value: string }) {
+export function PdfField({ value, label = "Édition à lire", placeholder = "… ou lien vers l'édition (Calameo, Drive, site…)" }: { value: string; label?: string; placeholder?: string }) {
   const hosted = value.startsWith("/api/media/");
   const [pdf, setPdf] = useState(hosted ? value : "");
   const [link, setLink] = useState(hosted ? "" : value);
@@ -13,7 +13,7 @@ export function PdfField({ value }: { value: string }) {
   const input = useRef<HTMLInputElement>(null);
   return (
     <div className="space-y-2">
-      <span className="label">Édition à lire</span>
+      <span className="label">{label}</span>
       <input type="hidden" name="pdf" value={pdf} />
       <div className="flex flex-wrap items-center gap-3">
         <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => input.current?.click()}>
@@ -29,7 +29,7 @@ export function PdfField({ value }: { value: string }) {
         setBusy(true); setError("");
         try { setPdf((await uploadFile(f, "public")).url); } catch (err) { setError((err as Error).message); } finally { setBusy(false); }
       }} />
-      {!pdf && <input className="input" name="link" value={link} onChange={(e) => setLink(e.target.value)} placeholder="… ou lien vers l'édition (Calameo, Drive, site…)" aria-label="Lien vers l'édition" />}
+      {!pdf && <input className="input" name="link" value={link} onChange={(e) => setLink(e.target.value)} placeholder={placeholder} aria-label={label} />}
       <span className="block text-xs text-slate-500">PDF de 4 Mo maximum (au-delà, publiez-le ailleurs et collez le lien).</span>
       {error && <span role="alert" className="block text-xs text-red-700">{error}</span>}
     </div>

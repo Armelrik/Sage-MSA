@@ -22,6 +22,7 @@ export default function TabsLayout() {
         tabBarActiveTintColor: C.blue,
         tabBarInactiveTintColor: "#7B8498",
         tabBarLabelStyle: { fontSize: 10, fontWeight: "600" },
+        tabBarItemStyle: { paddingHorizontal: 0 },
         sceneStyle: { backgroundColor: C.mist },
         headerRight: () => (
           <Pressable onPress={() => router.push("/recherche")} accessibilityLabel="Rechercher" hitSlop={10} style={{ paddingHorizontal: 16 }}>
@@ -30,10 +31,11 @@ export default function TabsLayout() {
         ),
       }}>
       <Tabs.Screen name="index" options={{ title: "Accueil", headerShown: false, tabBarIcon: icon("home-outline", "home") }} />
-      <Tabs.Screen name="temoignages" options={{ title: "Témoignages", tabBarIcon: icon("chatbubbles-outline", "chatbubbles") }} />
+      <Tabs.Screen name="temoignages" options={{ title: "Témoignages", tabBarLabel: "Témoins", tabBarIcon: icon("chatbubbles-outline", "chatbubbles") }} />
       <Tabs.Screen name="bible" options={{ title: "Bible", tabBarIcon: icon("book-outline", "book") }} />
+      <Tabs.Screen name="sophos" options={{ title: "Bibliothèque Sophos", tabBarLabel: "Sophos", tabBarIcon: icon("library-outline", "library") }} />
       <Tabs.Screen name="videos" options={{ title: "Vidéos", tabBarIcon: icon("play-circle-outline", "play-circle") }} />
-      <Tabs.Screen name="plus" options={{ title: "Mon espace", tabBarIcon: icon("person-circle-outline", "person-circle") }} />
+      <Tabs.Screen name="plus" options={{ title: "Mon espace", tabBarLabel: "Espace", tabBarIcon: icon("person-circle-outline", "person-circle") }} />
     </Tabs>
   );
 }

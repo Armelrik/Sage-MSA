@@ -1,5 +1,6 @@
 import "server-only";
-import type { Church, MsaEvent, NewsArticle, Speaker, Testimony, VideoClip } from "@/lib/types";
+import type { Book, Church, MsaEvent, NewsArticle, Speaker, Testimony, VideoClip } from "@/lib/types";
+import { BOOK_FORMAT_LABELS } from "@/lib/labels";
 import { formatRef } from "@/lib/bible/refs";
 import { embedUrl, watchUrl } from "@/lib/video";
 import { abs } from "@/lib/api";
@@ -37,3 +38,13 @@ export const newsCard = (n: NewsArticle) => ({
 });
 
 export const speakerCard = (s: Speaker) => ({ id: s.id, slug: s.slug, name: s.name, role: s.role, photo: abs(s.photo) ?? null });
+
+export const bookCard = (b: Book) => ({
+  id: b.id, slug: b.slug, title: b.title, subtitle: b.subtitle, author: b.author, theme: b.theme, cover: abs(b.cover) ?? null, featured: b.featured,
+});
+
+export const bookDetail = (b: Book) => ({
+  ...bookCard(b), description: b.description, excerpt: b.excerpt, publishedOn: b.publishedOn ?? null, pages: b.pages ?? null, isbn: b.isbn ?? null,
+  formats: b.formats.map((f) => ({ code: f, label: BOOK_FORMAT_LABELS[f] ?? f })), price: b.price,
+  buyUrl: b.buyUrl ?? null, readUrl: abs(b.readUrl) ?? null, shareUrl: abs(`/bibliotheque/${b.slug}`),
+});

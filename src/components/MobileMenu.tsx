@@ -6,7 +6,7 @@ import { Menu, X } from "lucide-react";
 
 const LINKS = [
   ["/", "Accueil"], ["/temoignages", "Témoignages"], ["/extraits", "Extraits"], ["/bible", "Bible"], ["/meditation", "Méditation"],
-  ["/news", "News MSA"], ["/bdm", "BDM Magazine"], ["/programmes", "Programmes"], ["/eglises", "Nos églises"], ["/notifications", "Notifications"], ["/mon-espace", "Mon espace"],
+  ["/news", "News MSA"], ["/bdm", "BDM Magazine"], ["/bibliotheque", "Bibliothèque Sophos"], ["/programmes", "Programmes"], ["/eglises", "Nos églises"], ["/notifications", "Notifications"], ["/mon-espace", "Mon espace"],
 ];
 
 export function MobileMenu() {

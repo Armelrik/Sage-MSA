@@ -6,6 +6,7 @@ export const NOTIF_TYPES = [
   ["news", "Actualités du réseau", true],
   ["programme", "Programmes", true],
   ["bdm", "BDM Magazine", true],
+  ["sophos", "Bibliothèque Sophos", true],
   ["plan_lecture", "Rappels de plan de lecture", true],
   ["meditation", "Rappel quotidien de méditation", false],
   ["memorisation", "Rappels de mémorisation", false],

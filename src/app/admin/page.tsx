@@ -22,6 +22,7 @@ export default async function AdminPage() {
     { href: "/admin/extraits", title: "Prédications et extraits", desc: "Ajouter une vidéo, la découper, l'associer aux témoignages.", perm: "media.manage" },
     { href: "/admin/programmes", title: "Programmes", desc: "Créer et modifier les cultes, conventions et veillées.", perm: "events.manage" },
     { href: "/admin/eglises", title: "Églises et intervenants", desc: "Gérer le référentiel du réseau.", perm: "events.manage" },
+    { href: "/admin/bibliotheque", title: "Bibliothèque Sophos", desc: "Les livres du Pasteur Jacques Amessan : couverture, présentation, lecture, achat.", perm: "library.manage" },
     { href: "/admin/bdm", title: "BDM Magazine", desc: "Publier les éditions (couverture, PDF ou lien).", perm: "magazine.manage" },
     { href: "/admin/utilisateurs", title: "Comptes et rôles", desc: "Attribuer les rôles, suspendre un compte, réinitialiser un mot de passe.", perm: "users.manage" },
     { href: "/admin/statistiques", title: "Statistiques", desc: "Témoignages, audience, communauté, notifications.", perm: "dashboard.view" },

@@ -6,6 +6,7 @@
 // page : ils doivent être remplacés par les témoignages validés du comité.
 
 import type {
+  Book,
   AppNotification,
   Category,
   Church,
@@ -341,6 +342,9 @@ export const NEWS: NewsArticle[] = [
     publishedAt: "2026-12-14", status: "publie",
   },
 ];
+
+/** Catalogue saisi par l'équipe dans l'administration (aucun titre inventé en démonstration). */
+export const BOOKS: Book[] = [];
 
 export const MAGAZINE: MagazineIssue[] = [
   { id: id(801), title: "BDM Magazine", issue: "Édition de décembre 2026", date: "2026-12-14", description: "Le journal du ministère : enseignements, vie des églises et témoignages.", url: process.env.NEXT_PUBLIC_BDM_URL ?? "https://bdm-magazine.example" },

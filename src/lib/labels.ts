@@ -9,3 +9,4 @@ export const EVENT_TYPE_LABELS: Record<string, string> = {
 };
 export const EVENT_STATUS_LABELS: Record<string, string> = { annonce: "Annoncé", en_cours: "En cours", termine: "Terminé", annule: "Annulé" };
 export const toOptions = (m: Record<string, string>) => Object.entries(m).map(([value, label]) => ({ value, label }));
+export const BOOK_FORMAT_LABELS: Record<string, string> = { papier: "Livre papier", numerique: "Numérique", audio: "Livre audio" };

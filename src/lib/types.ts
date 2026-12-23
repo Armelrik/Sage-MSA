@@ -171,6 +171,27 @@ export type NewsArticle = {
   eventId?: UUID;
 };
 
+/** Livre de la bibliothèque Sophos (Pasteur Jacques Amessan). */
+export type Book = {
+  id: UUID;
+  slug: string;
+  title: string;
+  subtitle: string;
+  author: string;
+  theme: string;
+  description: string;
+  excerpt: string;
+  cover?: string;
+  publishedOn?: string;
+  pages?: number;
+  isbn?: string;
+  formats: ("papier" | "numerique" | "audio")[];
+  price: string;
+  buyUrl?: string;
+  readUrl?: string;
+  featured: boolean;
+};
+
 export type MagazineIssue = {
   id: UUID;
   title: string;

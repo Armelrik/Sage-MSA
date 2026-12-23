@@ -1,4 +1,4 @@
-import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
+import { FlatList, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -11,6 +11,7 @@ import { formatDate, formatTime } from "@/lib/format";
 import { C, R, S } from "@/lib/theme";
 import { Button, Card, ErrorView, Loading, Screen, Section, s as ui } from "@/components/ui";
 import { ClipItem, EventItem, NewsItem, TestimonyItem } from "@/components/cards";
+import { BookCover } from "@/components/BookCover";
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const LOGO = require("@/assets/images/logo-white.png");
@@ -90,6 +91,19 @@ export default function HomeScreen() {
           {q.data.news.length > 0 && (
             <Section title="News MSA" href="/news">
               {q.data.news.slice(0, 3).map((n) => <NewsItem key={n.id} n={n} />)}
+            </Section>
+          )}
+
+          {q.data.books.length > 0 && (
+            <Section title="Bibliothèque Sophos" href="/sophos">
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: S.md }}>
+                {q.data.books.map((b) => (
+                  <Pressable key={b.id} style={{ width: 112 }} onPress={() => router.push(`/livre/${b.slug}`)} accessibilityLabel={b.title}>
+                    <BookCover book={b} />
+                    <Text style={[ui.small, { color: C.ink, fontWeight: "600", marginTop: 6 }]} numberOfLines={2}>{b.title}</Text>
+                  </Pressable>
+                ))}
+              </ScrollView>
             </Section>
           )}
 

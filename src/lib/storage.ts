@@ -23,7 +23,7 @@ export function sniff(bytes: Uint8Array) {
 }
 
 export const canUploadPublic = (s: Session) =>
-  ["media.manage", "events.manage", "magazine.manage", "news.write"].some((p) => can(s.roles, p as never));
+  ["media.manage", "events.manage", "magazine.manage", "news.write", "library.manage"].some((p) => can(s.roles, p as never));
 
 export type Purpose = "public" | "testimony";
 

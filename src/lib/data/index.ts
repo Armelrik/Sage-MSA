@@ -8,7 +8,7 @@ import { formatRef, refsOverlapChapter } from "@/lib/bible/refs";
 import { getChapterSample, type VerseLine } from "@/lib/bible/text";
 import { canTransition, type Role } from "@/lib/permissions";
 import type {
-  AppNotification, Category, Church, MagazineIssue, MsaEvent, NewsArticle, NewsCategory,
+  AppNotification, Book, Category, Church, MagazineIssue, MsaEvent, NewsArticle, NewsCategory,
   ReadingPlan, Speaker, Testimony, TestimonyStatus, VideoClip, VerseRef,
 } from "@/lib/types";
 import * as seed from "./seed";
@@ -198,6 +198,24 @@ export const getMagazine = cache(async (): Promise<MagazineIssue[]> =>
   db() ? q(async (c) => (await c.query("select * from magazine_publications order by published_on desc")).rows.map((r) => ({
     id: r.id, title: r.title, issue: r.issue_label, date: iso(r.published_on)!.slice(0, 10), description: r.description, cover: r.cover_url ?? undefined, url: r.external_url,
   }))) : seed.MAGAZINE);
+
+// ---------------------------------------------------------------- Bibliothèque Sophos
+function mapBook(r: Record<string, unknown>): Book {
+  return {
+    id: r.id as string, slug: r.slug as string, title: r.title as string, subtitle: r.subtitle as string, author: r.author as string,
+    theme: r.theme as string, description: r.description as string, excerpt: r.excerpt as string,
+    cover: (r.cover_url as string) ?? undefined, publishedOn: r.published_on ? iso(r.published_on as Date)!.slice(0, 10) : undefined,
+    pages: (r.pages as number) ?? undefined, isbn: (r.isbn as string) ?? undefined, formats: (r.formats as Book["formats"]) ?? [],
+    price: r.price as string, buyUrl: (r.buy_url as string) ?? undefined, readUrl: (r.read_url as string) ?? undefined, featured: Boolean(r.featured),
+  };
+}
+
+/** Livres publiés de la bibliothèque Sophos (à la une d'abord, puis ordre choisi). */
+export const getBooks = cache(async (): Promise<Book[]> =>
+  db() ? q(async (c) => (await c.query(
+    "select * from books where published order by featured desc, position, published_on desc nulls last, title")).rows.map(mapBook)) : seed.BOOKS);
+
+export const getBook = cache(async (slug: string): Promise<Book | undefined> => (await getBooks()).find((b) => b.slug === slug));
 
 // ---------------------------------------------------------------- Bible
 export async function getChapter(version: string, book: string, chapter: number): Promise<{ verses: VerseLine[]; complete: boolean }> {

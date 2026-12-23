@@ -10,6 +10,10 @@ comptes, mêmes témoignages, mêmes règles de confidentialité et de modérati
 - **Témoignages** : recherche, catégories, récit complet, versets associés, photos publiées, partage.
 - **Bible** : versions, livres et chapitres, recherche, témoignages et prédications liés au chapitre.
 - **Vidéos** : extraits et prédications (lecteur YouTube intégré, minutage de l'extrait).
+- **Sophos** : la bibliothèque du Pasteur Jacques Amessan (thèmes, fiche du livre, lecture, achat, partage).
+- **Mon temps** (Mon espace) : temps passé par jour et par rubrique, 7 derniers jours, part consacrée
+  à la Bible, à la méditation et à la lecture ; objectif quotidien, rappel de pause, heure du coucher
+  et écran de repos. Ces mesures restent sur le téléphone (`src/lib/usage.tsx`).
 - **Mon espace** : connexion / inscription, suivi de mes témoignages, notifications et préférences,
   activation des notifications push, programmes, News, BDM, méditation du jour (journal gardé sur le téléphone).
 - **Partager mon témoignage** : assistant en 6 étapes avec photos (galerie ou appareil photo), PDF,

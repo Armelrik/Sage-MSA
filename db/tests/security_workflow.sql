@@ -218,5 +218,21 @@ insert into user_devices (user_id, kind, endpoint) values ((select autre from id
 select set_config('app.user_id', (select membre::text from ids), true);
 select pg_temp.check((select count(*) from user_devices where endpoint = 'ExponentPushToken[test-tel]') = 0, 'le téléphone passe au dernier compte connecté');
 
+-- Bibliothèque Sophos --------------------------------------------------------------
+select set_config('app.user_id', (select membre::text from ids), true);
+select pg_temp.expect_error($$insert into books (slug, title, published) values ('pirate', 'Pirate', true)$$, 'un membre n''ajoute pas de livre');
+select set_config('app.user_id', (select media::text from ids), true);
+select pg_temp.expect_error($$insert into books (slug, title) values ('media', 'Livre média')$$, 'le responsable média ne gère pas la bibliothèque');
+select set_config('app.user_id', (select redac::text from ids), true);
+insert into books (slug, title, published) values ('livre-publie', 'Livre publié', true), ('livre-brouillon', 'Livre brouillon', false);
+select pg_temp.check((select count(*) from books) = 2, 'l''équipe éditoriale gère la bibliothèque et voit ses brouillons');
+select pg_temp.expect_error($$insert into books (slug, title, buy_url) values ('lien', 'Lien', 'http://exemple.org')$$, 'lien d''achat non sécurisé refusé');
+insert into media_assets (kind, url, is_private, uploaded_by, purpose) values ('image', '/api/media/couverture', false, (select redac from ids), 'public');
+select pg_temp.check((select count(*) from media_assets where url = '/api/media/couverture') = 1, 'l''équipe éditoriale envoie une couverture publique');
+select set_config('app.user_id', '', true);
+select pg_temp.check((select count(*) from books) = 1 and (select slug from books) = 'livre-publie', 'un visiteur ne voit que les livres publiés');
+select set_config('app.user_id', (select membre::text from ids), true);
+select pg_temp.check((select count(*) from notifications where type_code = 'sophos' and body = 'Nouveau livre : Livre publié') = 1, 'un nouveau livre est annoncé aux abonnés');
+
 reset role;
 rollback;

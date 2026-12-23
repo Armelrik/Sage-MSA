@@ -36,6 +36,12 @@ export type EventDetail = EventCard & { description: string; sessions: { date: s
 export type NewsCard = { id: string; slug: string; title: string; subtitle: string; image: string | null; category: string; author: string; publishedAt: string };
 export type NewsDetail = NewsCard & { body: string[]; shareUrl: string };
 
+export type BookCard = { id: string; slug: string; title: string; subtitle: string; author: string; theme: string; cover: string | null; featured: boolean };
+export type BookDetail = BookCard & {
+  description: string; excerpt: string; publishedOn: string | null; pages: number | null; isbn: string | null;
+  formats: { code: string; label: string }[]; price: string; buyUrl: string | null; readUrl: string | null; shareUrl: string; others: BookCard[];
+};
+
 export type MagazineIssue = { id: string; title: string; issue: string; date: string; description: string; cover: string | null; url: string };
 export type Speaker = { id: string; slug: string; name: string; role: string; photo: string | null };
 export type Category = { id: string; slug: string; name: string };
@@ -54,7 +60,7 @@ export type Passage = { ref: string; refObj: VerseRef; text: string | null };
 
 export type Home = {
   verseOfDay: Passage; meditation: Passage; featuredEvent: EventCard | null; featuredClip: ClipCard | null;
-  upcoming: EventCard[]; clips: ClipCard[]; testimonies: TestimonyCard[]; news: NewsCard[]; magazine: MagazineIssue | null;
+  upcoming: EventCard[]; clips: ClipCard[]; testimonies: TestimonyCard[]; news: NewsCard[]; books: BookCard[]; magazine: MagazineIssue | null;
 };
 
 export type Chapter = {

@@ -10,6 +10,7 @@ const LINKS = [
   { href: "/meditation", label: "Méditation" },
   { href: "/news", label: "News MSA" },
   { href: "/bdm", label: "BDM Magazine" },
+  { href: "/bibliotheque", label: "Sophos" },
 ];
 
 export function NavLinks() {

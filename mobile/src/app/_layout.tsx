@@ -6,6 +6,7 @@ import * as Notifications from "expo-notifications";
 import { StatusBar } from "expo-status-bar";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AuthProvider, useAuth } from "@/lib/auth";
+import { UsageProvider } from "@/lib/usage";
 import { configureNotifications } from "@/lib/push";
 import { appRoute } from "@/lib/format";
 import { C } from "@/lib/theme";
@@ -39,6 +40,7 @@ function Root() {
   }, [ready]);
   if (!ready) return null;
   return (
+    <UsageProvider>
     <Stack
       screenOptions={{
         headerStyle: { backgroundColor: C.deep },
@@ -55,12 +57,15 @@ function Root() {
       <Stack.Screen name="programmes" options={{ title: "Programmes" }} />
       <Stack.Screen name="news" options={{ title: "News MSA" }} />
       <Stack.Screen name="bdm" options={{ title: "BDM Magazine" }} />
+      <Stack.Screen name="livre/[slug]" options={{ title: "Sophos" }} />
+      <Stack.Screen name="temps" options={{ title: "Mon temps" }} />
       <Stack.Screen name="meditation" options={{ title: "Méditation du jour" }} />
       <Stack.Screen name="recherche" options={{ title: "Recherche" }} />
       <Stack.Screen name="notifications" options={{ title: "Notifications" }} />
       <Stack.Screen name="connexion" options={{ title: "Connexion", presentation: "modal" }} />
       <Stack.Screen name="partager" options={{ title: "Partager mon témoignage" }} />
     </Stack>
+    </UsageProvider>
   );
 }
 

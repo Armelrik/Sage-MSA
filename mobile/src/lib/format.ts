@@ -26,11 +26,12 @@ export function clipDuration(c: { isFullVideo: boolean; fullDuration: string | n
 
 /** Lien interne du site (/temoignages/x) → route de l'application. */
 export function appRoute(href: string): string | null {
-  const m = href.match(/^\/(temoignages|extraits|programmes|news)\/([\w-]+)/);
-  if (m) return ({ temoignages: "/temoignage/", extraits: "/video/", programmes: "/programme/", news: "/article/" } as const)[m[1] as "news"] + m[2];
+  const m = href.match(/^\/(temoignages|extraits|programmes|news|bibliotheque)\/([\w-]+)/);
+  if (m) return ({ temoignages: "/temoignage/", extraits: "/video/", programmes: "/programme/", news: "/article/", bibliotheque: "/livre/" } as const)[m[1] as "news"] + m[2];
+  if (href.startsWith("/bibliotheque")) return "/sophos";
   if (href.startsWith("/bdm")) return "/bdm";
   if (href.startsWith("/meditation")) return "/meditation";
-  if (href.startsWith("/mon-espace")) return "/mon-espace";
+  if (href.startsWith("/mon-espace")) return "/plus";
   if (href.startsWith("/notifications")) return "/notifications";
   return null;
 }

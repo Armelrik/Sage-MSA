@@ -6,6 +6,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useQuery } from "@tanstack/react-query";
 import { api, API_URL } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { formatMinutes, useUsage } from "@/lib/usage";
 import type { Me } from "@/lib/types";
 import { formatDate } from "@/lib/format";
 import { C, R, S } from "@/lib/theme";
@@ -13,6 +14,7 @@ import { Button, Card, Chip, Empty, Screen, Section, s as ui } from "@/component
 
 const LINKS: { icon: keyof typeof Ionicons.glyphMap; label: string; href: Href }[] = [
   { icon: "calendar-outline", label: "Programmes", href: "/programmes" },
+  { icon: "library-outline", label: "Bibliothèque Sophos", href: "/sophos" },
   { icon: "newspaper-outline", label: "News MSA", href: "/news" },
   { icon: "book-outline", label: "BDM Magazine", href: "/bdm" },
   { icon: "leaf-outline", label: "Méditation du jour", href: "/meditation" },
@@ -21,6 +23,7 @@ const LINKS: { icon: keyof typeof Ionicons.glyphMap; label: string; href: Href }
 
 export default function PlusScreen() {
   const { user, logout } = useAuth();
+  const usage = useUsage();
   const me = useQuery({ queryKey: ["me"], queryFn: () => api<Me>("/me"), enabled: !!user });
 
   const confirmLogout = () => {
@@ -65,6 +68,17 @@ export default function PlusScreen() {
           ))}
         </Section>
       )}
+
+      <Card onPress={() => router.push("/temps")} label="Mon temps d'utilisation" style={{ flexDirection: "row", alignItems: "center", gap: S.md }}>
+        <Ionicons name="hourglass-outline" size={28} color={C.violet} />
+        <View style={{ flex: 1 }}>
+          <Text style={{ fontWeight: "700", color: C.ink, fontSize: 15 }}>Mon temps d&apos;utilisation</Text>
+          <Text style={ui.small}>
+            Aujourd&apos;hui : {formatMinutes(usage.today.total)}{usage.settings.dailyLimit ? ` sur ${usage.settings.dailyLimit} min` : " · fixer un objectif"}
+          </Text>
+        </View>
+        <Ionicons name="chevron-forward" size={18} color={C.muted} />
+      </Card>
 
       <Section title="Découvrir">
         <View style={st.list}>

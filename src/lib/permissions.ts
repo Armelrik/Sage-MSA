@@ -18,6 +18,7 @@ export type Permission =
   | "news.edit"
   | "news.publish"
   | "magazine.manage"
+  | "library.manage"
   | "dashboard.view";
 
 export const ROLE_LABELS: Record<Role, string> = {
@@ -33,7 +34,7 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
   super_admin: ["platform.configure", "users.manage", "dashboard.view", "testimony.submit"],
   comite: ["testimony.review", "testimony.decide", "testimony.publish", "dashboard.view", "testimony.submit"],
   media: ["media.manage", "events.manage", "dashboard.view", "testimony.submit"],
-  editorial: ["news.write", "news.edit", "news.publish", "magazine.manage", "dashboard.view", "testimony.submit"],
+  editorial: ["news.write", "news.edit", "news.publish", "magazine.manage", "library.manage", "dashboard.view", "testimony.submit"],
   contributeur: ["testimony.submit"],
 };
 
