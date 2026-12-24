@@ -43,7 +43,16 @@ Chiffrement en transit : oui (HTTPS). Suppression du compte : dans l'application
 - Les témoignages soumis passent par le comité avant publication (modération humaine).
 - Le contenu (vidéos YouTube, livres) appartient au ministère MSA.
 
-## Visuels à préparer
-- Captures iPhone 6,9" (1320 × 2868) et 6,5" (1284 × 2778), iPad 13" si `supportsTablet` reste activé ; captures Android téléphone (1080 × 1920 minimum).
-- Bannière Google Play 1024 × 500.
-- L'icône 1024 × 1024 est dans `assets/images/icon.png`.
+## Visuels (prêts dans `store/`)
+| Dossier | Format | Usage |
+|---|---|---|
+| `store/iphone-6.9/` | 1320 × 2868 | App Store, iPhone 6,9" (obligatoire) |
+| `store/iphone-6.5/` | 1284 × 2778 | App Store, iPhone 6,5" |
+| `store/ipad-13/` | 2064 × 2752 | App Store, iPad 13" (obligatoire tant que `supportsTablet` est activé) |
+| `store/android/` | 1080 × 1920 | Google Play, téléphone |
+| `store/google-play-banniere-1024x500.png` | 1024 × 500 | Google Play, bannière |
+
+Six écrans dans l'ordre : Accueil, Témoignages, Bible, Vidéos, Méditation du jour, Mon temps.
+Ils sont pris sur les données de production : **à refaire une fois les témoignages fictifs remplacés**
+par de vrais témoignages validés (Apple refuse les captures qui ne reflètent pas l'app réelle).
+L'icône 1024 × 1024 est dans `assets/images/icon.png`.
