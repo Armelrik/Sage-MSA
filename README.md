@@ -23,7 +23,7 @@ Sans `DATABASE_URL`, le site tourne sur des **données de démonstration** (affi
 
 - `db/migrations/0001_schema.sql` — modèle de données complet (UUID, `created_at`/`updated_at`, référentiel biblique canonique indépendant des traductions).
 - `db/migrations/0002_security_workflow.sql` — rôles et permissions, **RLS** (rôle `sage_app` + `app.user_id`), machine à états des témoignages appliquée en base et historisée, notifications déclenchées par les événements métier sans doublons, protection des justificatifs médicaux.
-- `db/tests/security_workflow.sql` — 67 contrôles (bibliothèque, gouvernance, confidentialité, notifications, fichiers, comptes, appareils mobiles).
+- `db/tests/security_workflow.sql` — 91 contrôles (bibliothèque, gouvernance, confidentialité, notifications, fichiers, comptes, appareils mobiles).
 
 ```bash
 cp .env.example .env.local     # renseigner DATABASE_URL (Neon) et AUTH_SECRET
@@ -97,6 +97,13 @@ npm test                                         # logique métier (références
 psql "$DATABASE_URL_TEST" -f db/tests/security_workflow.sql   # RLS et workflow, sur une base de test
 ```
 
+## Prière, audio, inscriptions et dons
+
+- **Sujets de prière** (`/priere`, onglet Espace de l'application) : réservés aux membres connectés, publication directe (5 par jour au plus), anonymat possible, « Je prie pour toi » une fois par jour, notification à l'auteur (une par jour), « Prière exaucée » avec un mot. Signalement : masqué automatiquement après 3 signalements ; le comité (`prayer.moderate`) rétablit ou supprime dans Administration → Prière.
+- **Prédications audio** : champ « Fichier audio » (lien https vers un MP3) sur chaque vidéo. Site : lecteur persistant pendant la navigation, commandes de l'écran verrouillé (Media Session), vitesse, reprise. Application : `expo-audio`, lecture écran verrouillé et en arrière-plan. Page `/ecouter`, filtre « Audio » dans Vidéos.
+- **Inscriptions aux programmes** : à ouvrir par programme (capacité, places par inscription). « Je participe », liste des inscrits et export CSV dans l'administration, fichier agenda `.ics` (rappels la veille et 1 h avant), rappels serveur la veille et le jour même (tâche quotidienne), rappels locaux dans l'application (veille 19 h et 1 h avant).
+- **Dons** : Administration → Dons (lien de la plateforme MSA, message, autres moyens). Le site et l'application ouvrent la plateforme dans le navigateur, sans paiement intégré (règle de l'App Store).
+
 ## Mise en production
 
 Déjà en place :
@@ -109,6 +116,7 @@ Reste à faire par MSA :
 - Remplacer le logo redessiné (`public/brand/`) par le fichier officiel MSA.
 - Remplacer les contenus de démonstration encore en ligne : témoignages fictifs, programmes passés, lien BDM `bdm-magazine.example`, extraits vidéo.
 - Ajouter les livres Sophos (Administration → Sophos).
+- Renseigner le lien de la plateforme de dons (Administration → Dons) et héberger les MP3 des prédications.
 - Faire valider la politique de confidentialité (`/confidentialite`) puis retirer l'avertissement ; renseigner `NEXT_PUBLIC_CONTACT_EMAIL` (adresse de contact affichée).
 - E-mails de notification : renseigner `BREVO_API_KEY` et `EMAIL_FROM` (la colonne « E-mail » des préférences n'apparaît qu'ensuite).
 - Obtenir les licences NEG / Segond 21 avant de les activer.

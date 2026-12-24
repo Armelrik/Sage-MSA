@@ -234,6 +234,73 @@ select pg_temp.check((select count(*) from books) = 1 and (select slug from book
 select set_config('app.user_id', (select membre::text from ids), true);
 select pg_temp.check((select count(*) from notifications where type_code = 'sophos' and body = 'Nouveau livre : Livre publié') = 1, 'un nouveau livre est annoncé aux abonnés');
 
+-- Sujets de prière ---------------------------------------------------------------
+select set_config('app.user_id', '', true);
+select pg_temp.expect_error($$insert into prayer_requests (author_id, author_name, body) values ((select membre from ids), 'X', 'Priez pour moi svp merci')$$, 'un visiteur ne publie pas de sujet de prière');
+select set_config('app.user_id', (select membre::text from ids), true);
+insert into prayer_requests (id, author_id, author_name, category, body)
+values ('00000000-0000-4000-8000-00000000c001', (select membre from ids), 'Membre', 'sante', 'Priez pour la guérison de ma mère, merci.');
+select pg_temp.expect_error($$insert into prayer_requests (author_id, author_name, body) values ((select autre from ids), 'Autre', 'Au nom de quelqu''un d''autre')$$, 'on ne publie pas au nom d''un autre membre');
+select set_config('app.user_id', '', true);
+select pg_temp.check((select count(*) from prayer_requests) = 0, 'un visiteur ne lit pas les sujets de prière');
+select set_config('app.user_id', (select autre::text from ids), true);
+select pg_temp.check((select count(*) from prayer_requests) = 1, 'un membre connecté lit les sujets publiés');
+insert into prayer_intercessions (request_id, user_id) values ('00000000-0000-4000-8000-00000000c001', (select autre from ids));
+select pg_temp.expect_error($$insert into prayer_intercessions (request_id, user_id) values ('00000000-0000-4000-8000-00000000c001', (select autre from ids))$$, '« Je prie pour toi » une seule fois par jour');
+select pg_temp.check((select prayer_count from prayer_requests where id = '00000000-0000-4000-8000-00000000c001') = 1, 'le compteur de prières augmente');
+update prayer_requests set body = 'Texte modifié par un autre membre' where id = '00000000-0000-4000-8000-00000000c001';
+select pg_temp.check((select body from prayer_requests where id = '00000000-0000-4000-8000-00000000c001') like 'Priez%', 'un autre membre ne modifie pas le sujet');
+select set_config('app.user_id', (select membre::text from ids), true);
+select pg_temp.check((select count(*) from notifications where type_code = 'priere') = 1, 'l''auteur est prévenu qu''on prie pour lui');
+update prayer_requests set prayer_count = 999, answered_at = now(), answer_note = 'Elle est guérie !' where id = '00000000-0000-4000-8000-00000000c001';
+select pg_temp.check((select prayer_count = 1 and answered_at is not null from prayer_requests where id = '00000000-0000-4000-8000-00000000c001'), 'l''auteur marque « exaucé » sans toucher au compteur');
+select set_config('app.user_id', (select autre::text from ids), true);
+insert into prayer_reports (request_id, user_id) values ('00000000-0000-4000-8000-00000000c001', (select autre from ids));
+select set_config('app.user_id', (select media::text from ids), true);
+insert into prayer_reports (request_id, user_id) values ('00000000-0000-4000-8000-00000000c001', (select media from ids));
+select set_config('app.user_id', (select redac::text from ids), true);
+insert into prayer_reports (request_id, user_id) values ('00000000-0000-4000-8000-00000000c001', (select redac from ids));
+select pg_temp.check((select count(*) from prayer_requests) = 0, '3 signalements : le sujet est masqué');
+select set_config('app.user_id', (select membre::text from ids), true);
+update prayer_requests set status = 'publie' where id = '00000000-0000-4000-8000-00000000c001';
+select pg_temp.check((select status from prayer_requests where id = '00000000-0000-4000-8000-00000000c001') = 'masque', 'l''auteur ne démasque pas son sujet');
+select set_config('app.user_id', (select comite::text from ids), true);
+select pg_temp.check((select count(*) from prayer_reports) = 3, 'le comité voit les signalements');
+update prayer_requests set status = 'publie', report_count = 0 where id = '00000000-0000-4000-8000-00000000c001';
+select pg_temp.check((select status from prayer_requests where id = '00000000-0000-4000-8000-00000000c001') = 'publie', 'le comité rétablit un sujet');
+
+-- Inscriptions aux programmes -------------------------------------------------------
+select set_config('app.user_id', (select media::text from ids), true);
+insert into events (id, slug, name, type, starts_at, country, city, registration_open, capacity, max_seats)
+values ('00000000-0000-4000-8000-00000000e101', 'convention-test', 'Convention test', 'convention', now() + interval '1 day', 'CI', 'Abidjan', true, 3, 2),
+       ('00000000-0000-4000-8000-00000000e102', 'culte-ferme', 'Culte fermé', 'culte', now() + interval '1 day', 'CI', 'Abidjan', false, null, 5);
+select set_config('app.user_id', (select membre::text from ids), true);
+insert into event_registrations (event_id, user_id, seats, name) values ('00000000-0000-4000-8000-00000000e101', (select membre from ids), 2, 'Membre');
+select pg_temp.expect_error($$insert into event_registrations (event_id, user_id, seats, name) values ('00000000-0000-4000-8000-00000000e102', (select membre from ids), 1, 'Membre')$$, 'pas d''inscription quand elles sont fermées');
+select pg_temp.expect_error($$insert into event_registrations (event_id, user_id, seats, name) values ('00000000-0000-4000-8000-00000000e101', (select autre from ids), 1, 'X')$$, 'on n''inscrit pas un autre membre');
+select pg_temp.check(exists (select 1 from user_notification_preferences where user_id = (select membre from ids) and type_code = 'rappel_programme' and push), 'l''inscription active les rappels push');
+select set_config('app.user_id', (select autre::text from ids), true);
+select pg_temp.expect_error($$insert into event_registrations (event_id, user_id, seats, name) values ('00000000-0000-4000-8000-00000000e101', (select autre from ids), 3, 'Autre')$$, 'au plus 2 places par inscription');
+select pg_temp.expect_error($$insert into event_registrations (event_id, user_id, seats, name) values ('00000000-0000-4000-8000-00000000e101', (select autre from ids), 2, 'Autre')$$, 'pas plus de places que la capacité');
+insert into event_registrations (event_id, user_id, seats, name) values ('00000000-0000-4000-8000-00000000e101', (select autre from ids), 1, 'Autre');
+select pg_temp.check((select count(*) from event_registrations) = 1, 'un membre ne voit que sa propre inscription');
+select pg_temp.check(event_seats_taken('00000000-0000-4000-8000-00000000e101') = 3, 'le nombre de places prises est public');
+select set_config('app.user_id', (select media::text from ids), true);
+select pg_temp.check((select count(*) from event_registrations) = 2, 'le responsable média voit la liste des inscrits');
+reset role;
+select create_event_reminders((now() at time zone 'Africa/Abidjan')::date);
+select create_event_reminders((now() at time zone 'Africa/Abidjan')::date);
+select pg_temp.check((select count(*) from notifications where type_code = 'rappel_programme') = 2, 'rappel « Demain » pour chaque inscrit, sans doublon');
+set local role sage_app;
+
+-- Réglages (dons) -----------------------------------------------------------------
+select set_config('app.user_id', (select comite::text from ids), true);
+select pg_temp.expect_error($$insert into site_settings (key, value) values ('dons', '{"url":"https://x"}')$$, 'seule l''administration règle les dons');
+select set_config('app.user_id', (select tech::text from ids), true);
+insert into site_settings (key, value) values ('dons', '{"url":"https://dons.example"}');
+select set_config('app.user_id', '', true);
+select pg_temp.check((select value->>'url' from site_settings where key = 'dons') = 'https://dons.example', 'le lien de dons est public');
+
 -- Mise en production : tentatives de connexion et suppression de compte ------------
 select set_config('app.user_id', '', true);
 select pg_temp.expect_error($$select count(*) from auth_failures$$, 'les traces de connexion ne sont pas lisibles');

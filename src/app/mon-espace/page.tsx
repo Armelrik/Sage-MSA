@@ -2,11 +2,13 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { LogOut } from "lucide-react";
 import { getSession } from "@/lib/auth";
-import { getChurches, getMySubmissions } from "@/lib/data";
+import { getChurches, getEvents, getMySubmissions } from "@/lib/data";
 import { hasDatabase } from "@/lib/db";
 import { ROLE_LABELS, STATUS_LABELS, can } from "@/lib/permissions";
 import { logoutAction } from "@/app/connexion/actions";
 import { PersonalSummary } from "@/components/PersonalSummary";
+import { myRegisteredEventIds } from "@/lib/community";
+import { EventRow } from "@/components/cards";
 import { NotificationPreferences } from "@/components/NotificationPreferences";
 import { emailReady } from "@/lib/notify/deliver";
 import { ChangePassword } from "@/components/ChangePassword";
@@ -17,7 +19,8 @@ export const metadata = { title: "Mon espace", robots: { index: false } };
 export default async function MySpacePage() {
   const session = await getSession();
   if (!session) redirect("/connexion?next=/mon-espace");
-  const [submissions, churches] = await Promise.all([getMySubmissions(session), getChurches()]);
+  const [submissions, churches, regIds, events] = await Promise.all([getMySubmissions(session), getChurches(), myRegisteredEventIds(session), getEvents()]);
+  const myEvents = events.filter((e) => regIds.includes(e.id) && new Date(e.endsAt ?? e.startsAt).getTime() >= Date.now()).sort((a, b) => a.startsAt.localeCompare(b.startsAt));
   const synced = !session.demo && hasDatabase();
   return (
     <div className="container-page py-8">
@@ -46,6 +49,12 @@ export default async function MySpacePage() {
               {!submissions.length && <li className="p-4 text-sm text-slate-500">Aucune soumission.</li>}
             </ul>
           </section>
+          {myEvents.length > 0 && (
+            <section>
+              <h2 className="mb-3 text-lg font-semibold text-msa-deep">Mes inscriptions</h2>
+              <div className="card divide-y divide-slate-100 p-2">{myEvents.map((e) => <EventRow key={e.id} e={e} />)}</div>
+            </section>
+          )}
           <PersonalSummary />
         </div>
         <aside id="preferences" className="space-y-6">

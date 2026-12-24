@@ -1,9 +1,10 @@
 import "server-only";
-import type { Book, Church, MsaEvent, NewsArticle, Speaker, Testimony, VideoClip } from "@/lib/types";
-import { BOOK_FORMAT_LABELS } from "@/lib/labels";
+import type { Book, Church, MsaEvent, NewsArticle, PrayerRequest, Speaker, Testimony, VideoClip } from "@/lib/types";
+import { BOOK_FORMAT_LABELS, PRAYER_CATEGORY_LABELS } from "@/lib/labels";
 import { formatRef } from "@/lib/bible/refs";
 import { embedUrl, watchUrl } from "@/lib/video";
 import { abs } from "@/lib/api";
+import { isRegistrationOpen } from "@/lib/registration";
 
 // Représentations JSON envoyées à l'application mobile (images en URL absolue).
 
@@ -17,7 +18,7 @@ export const testimonyCard = (t: Testimony, churches: Church[]) => ({
 export const clipCard = (c: VideoClip) => ({
   id: c.id, slug: c.slug, title: c.title, kind: c.kind, date: c.date, cover: abs(c.cover) ?? null,
   isFullVideo: c.isFullVideo, startSeconds: c.startSeconds, endSeconds: c.endSeconds ?? null, fullDuration: c.fullDuration ?? null,
-  verses: c.verses.map((v) => formatRef(v)), platform: c.platform,
+  verses: c.verses.map((v) => formatRef(v)), platform: c.platform, audioUrl: abs(c.audioUrl) ?? null,
 });
 
 export const clipDetail = (c: VideoClip) => ({
@@ -30,6 +31,14 @@ export const eventCard = (e: MsaEvent, churches: Church[]) => ({
   id: e.id, slug: e.slug, name: e.name, series: e.series ?? null, theme: e.theme ?? null, type: e.type, status: e.status,
   startsAt: e.startsAt, endsAt: e.endsAt ?? null, city: e.city, country: e.country, venue: e.venue, poster: abs(e.poster) ?? null,
   church: churches.find((c) => c.id === e.churchId)?.name ?? e.externalOrganizer ?? null, featured: Boolean(e.featured),
+  registration: e.registrationOpen ? {
+    open: isRegistrationOpen(e), capacity: e.capacity ?? null, seatsTaken: e.seatsTaken ?? 0, maxSeats: e.maxSeats ?? 5,
+    seatsLeft: e.capacity ? Math.max(e.capacity - (e.seatsTaken ?? 0), 0) : null,
+  } : null,
+});
+
+export const prayerView = (p: PrayerRequest) => ({
+  ...p, categoryLabel: PRAYER_CATEGORY_LABELS[p.category] ?? p.category,
 });
 
 export const newsCard = (n: NewsArticle) => ({

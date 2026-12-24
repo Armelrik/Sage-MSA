@@ -28,6 +28,11 @@ export function clipDuration(c: { isFullVideo: boolean; fullDuration: string | n
 export function appRoute(href: string): string | null {
   const m = href.match(/^\/(temoignages|extraits|programmes|news|bibliotheque)\/([\w-]+)/);
   if (m) return ({ temoignages: "/temoignage/", extraits: "/video/", programmes: "/programme/", news: "/article/", bibliotheque: "/livre/" } as const)[m[1] as "news"] + m[2];
+  const prayer = href.match(/^\/priere\/([0-9a-f-]{36})/);
+  if (prayer) return `/priere/${prayer[1]}`;
+  if (href.startsWith("/priere")) return "/priere";
+  if (href.startsWith("/ecouter")) return "/videos";
+  if (href.startsWith("/dons")) return "/dons";
   if (href.startsWith("/bibliotheque")) return "/sophos";
   if (href.startsWith("/bdm")) return "/bdm";
   if (href.startsWith("/meditation")) return "/meditation";

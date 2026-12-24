@@ -17,7 +17,10 @@ Sage MSA est l'application de la Maison de Sagesse et d'Adoration.
 
 • Témoignages : lisez ce que Dieu fait dans la vie des membres du réseau, vérifiés par le comité MSA, et partagez le vôtre (photos, documents, versets, lien de la prédication).
 • Bible : Louis Segond, Martin, Darby et King James Française ; recherche ; témoignages et prédications liés à chaque chapitre.
-• Vidéos : prédications, services prophétiques, enseignements et moments forts.
+• Vidéos et audio : prédications, services prophétiques, enseignements ; écoute des prédications écran verrouillé.
+• Prière : partagez vos sujets de prière et priez pour les membres — « Je prie pour toi ».
+• Programmes : inscrivez-vous (« Je participe ») et recevez un rappel la veille et une heure avant.
+• Dons et offrandes : accès direct à la plateforme de dons de la MSA.
 • Bibliothèque Sophos : les livres du Pasteur Jacques Amessan.
 • Méditation du jour : passage, observation, interprétation, application, prière.
 • Programmes, News MSA et BDM Magazine.
@@ -39,6 +42,9 @@ MSA,témoignage,Bible,prédication,église,méditation,Amessan,Sophos,prière,Ab
 Chiffrement en transit : oui (HTTPS). Suppression du compte : dans l'application (Mon espace → Supprimer mon compte) et sur le site.
 
 ## Notes pour la revue Apple / Google
+- Contenus des membres (sujets de prière) : visibles uniquement des membres connectés, bouton « Signaler » sur chaque sujet, masquage automatique après 3 signalements, modération par le comité MSA, suppression par l'auteur (règle 1.2 de l'App Store).
+- Dons : aucun paiement dans l'application ; le bouton ouvre la plateforme de dons de la MSA dans Safari / le navigateur (règle 3.2.2).
+- Audio en arrière-plan : lecture des prédications écran verrouillé (`UIBackgroundModes: audio`).
 - Compte de test : fournir l'e-mail et le mot de passe d'un compte contributeur (par exemple test@msa.com) dans le champ prévu, **pas dans ce dépôt**.
 - Les témoignages soumis passent par le comité avant publication (modération humaine).
 - Le contenu (vidéos YouTube, livres) appartient au ministère MSA.

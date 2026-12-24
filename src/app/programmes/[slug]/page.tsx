@@ -8,6 +8,10 @@ import { ClipCard, TestimonyCard, NewsCard } from "@/components/cards";
 import { formatDate, formatTime } from "@/lib/format";
 import { newsCategoryLabel } from "@/lib/data";
 import { TrackView } from "@/components/TrackView";
+import { RegisterBox } from "@/components/RegisterBox";
+import { getSession } from "@/lib/auth";
+import { myRegistration } from "@/lib/community";
+import { isRegistrationOpen } from "@/lib/registration";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -22,6 +26,9 @@ export default async function EventPage({ params }: Props) {
   const [church, speakers, clips, testimonies, churches, categories, news] = await Promise.all([
     e.churchId ? getChurch(e.churchId) : undefined, getSpeakers(), getClips(), getTestimonies({ event: e.id }), getChurches(), getCategories(), getNews(),
   ]);
+  const session = await getSession();
+  const mine = e.registrationOpen ? await myRegistration(session, e.id) : null;
+  const upcoming = new Date(e.endsAt ?? e.startsAt).getTime() >= Date.now() && e.status !== "annule";
   const eventSpeakers = speakers.filter((s) => e.speakerIds.includes(s.id));
   const eventClips = clips.filter((c) => c.eventId === e.id);
   const eventNews = news.filter((n) => n.eventId === e.id);
@@ -51,6 +58,12 @@ export default async function EventPage({ params }: Props) {
               <p className="mb-2 font-semibold">Sessions</p>
               <div className="flex flex-wrap gap-2">{e.sessions.map((s) => <span key={s.date} className="chip bg-msa-mist">{s.label}</span>)}</div>
             </div>
+          )}
+          {e.registrationOpen && upcoming ? (
+            <RegisterBox slug={e.slug} open={isRegistrationOpen(e)} loggedIn={Boolean(session && !session.demo)} maxSeats={e.maxSeats ?? 5}
+              seatsLeft={e.capacity ? Math.max(e.capacity - (e.seatsTaken ?? 0), 0) : null} mine={mine} />
+          ) : upcoming && (
+            <a href={`/programmes/${e.slug}/calendrier`} className="btn btn-ghost mt-6">Ajouter à mon agenda</a>
           )}
         </div>
       </div>

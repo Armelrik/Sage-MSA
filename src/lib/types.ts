@@ -56,6 +56,11 @@ export type MsaEvent = {
   status: "annonce" | "en_cours" | "termine" | "annule";
   /** Programme mis en avant sur l'accueil. */
   featured?: boolean;
+  /** Inscriptions ouvertes (« Je participe »). */
+  registrationOpen?: boolean;
+  capacity?: number;
+  maxSeats?: number;
+  seatsTaken?: number;
 };
 
 /** Référence canonique, indépendante de la traduction. */
@@ -142,6 +147,8 @@ export type VideoClip = {
   churchId?: UUID;
   date: string;
   verses: VerseRef[];
+  /** Fichier audio de la prédication (https), écoutable écran éteint. */
+  audioUrl?: string;
 };
 
 export type NewsCategory =
@@ -211,7 +218,10 @@ export type NotificationKind =
   | "plan_lecture"
   | "meditation"
   | "memorisation"
-  | "moderation";
+  | "moderation"
+  | "sophos"
+  | "priere"
+  | "rappel_programme";
 
 export type AppNotification = {
   id: UUID;
@@ -230,4 +240,31 @@ export type ReadingPlan = {
   description: string;
   days: { day: number; readings: string[] }[];
   totalDays: number;
+};
+
+export type PrayerCategory = "sante" | "famille" | "travail" | "finances" | "etudes" | "spirituel" | "delivrance" | "autre";
+
+export type PrayerRequest = {
+  id: UUID;
+  authorName: string;
+  isAnonymous: boolean;
+  church?: string;
+  category: PrayerCategory;
+  body: string;
+  status: "publie" | "masque";
+  answeredAt?: string;
+  answerNote?: string;
+  prayerCount: number;
+  reportCount: number;
+  createdAt: string;
+  mine: boolean;
+  prayedToday: boolean;
+  reportedByMe: boolean;
+};
+
+export type DonationSettings = {
+  url: string | null;
+  title: string;
+  message: string;
+  details: string; // autres moyens (texte libre, une ligne par moyen)
 };

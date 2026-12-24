@@ -16,6 +16,9 @@ export function Footer() {
             <li><Link href="/eglises">Nos églises</Link></li>
             <li><Link href="/intervenants/jacques-amessan">Pasteur Jacques Amessan</Link></li>
             <li><Link href="/temoignages/soumettre">Partager un témoignage</Link></li>
+            <li><Link href="/priere">Sujets de prière</Link></li>
+            <li><Link href="/ecouter">Écouter les prédications</Link></li>
+            <li><Link href="/dons">Faire un don</Link></li>
           </ul>
         </div>
         <div className="text-sm">

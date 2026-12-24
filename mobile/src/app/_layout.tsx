@@ -7,8 +7,12 @@ import { StatusBar } from "expo-status-bar";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AuthProvider, useAuth } from "@/lib/auth";
 import { UsageProvider } from "@/lib/usage";
+import { AudioProvider } from "@/lib/audio";
 import { configureNotifications } from "@/lib/push";
 import { appRoute } from "@/lib/format";
+import { api } from "@/lib/api";
+import { syncEventReminders } from "@/lib/reminders";
+import type { EventCard } from "@/lib/types";
 import { C } from "@/lib/theme";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -32,15 +36,27 @@ function useNotificationRouting() {
   }, [last]);
 }
 
+/** Rappels locaux des programmes : remis en phase avec les inscriptions du compte (vidés à la déconnexion). */
+function useReminderSync() {
+  const { ready, user } = useAuth();
+  useEffect(() => {
+    if (!ready || Platform.OS === "web") return;
+    (user ? api<{ events: EventCard[] }>("/me/registrations").then((r) => r.events) : Promise.resolve([]))
+      .then(syncEventReminders).catch(() => {});
+  }, [ready, user]);
+}
+
 function Root() {
   const { ready } = useAuth();
   useNotificationRouting();
+  useReminderSync();
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => {});
   }, [ready]);
   if (!ready) return null;
   return (
     <UsageProvider>
+    <AudioProvider>
     <Stack
       screenOptions={{
         headerStyle: { backgroundColor: C.deep },
@@ -60,12 +76,16 @@ function Root() {
       <Stack.Screen name="livre/[slug]" options={{ title: "Sophos" }} />
       <Stack.Screen name="temps" options={{ title: "Mon temps" }} />
       <Stack.Screen name="supprimer-compte" options={{ title: "Supprimer mon compte" }} />
+      <Stack.Screen name="priere/index" options={{ title: "Sujets de prière" }} />
+      <Stack.Screen name="priere/[id]" options={{ title: "Sujet de prière" }} />
+      <Stack.Screen name="dons" options={{ title: "Dons et offrandes" }} />
       <Stack.Screen name="meditation" options={{ title: "Méditation du jour" }} />
       <Stack.Screen name="recherche" options={{ title: "Recherche" }} />
       <Stack.Screen name="notifications" options={{ title: "Notifications" }} />
       <Stack.Screen name="connexion" options={{ title: "Connexion", presentation: "modal" }} />
       <Stack.Screen name="partager" options={{ title: "Partager mon témoignage" }} />
     </Stack>
+    </AudioProvider>
     </UsageProvider>
   );
 }

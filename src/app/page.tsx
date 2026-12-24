@@ -1,7 +1,7 @@
 import { verseOfDay } from "@/lib/daily";
 import Image from "next/image";
 import Link from "next/link";
-import { BookOpen, CalendarDays, Clock, MapPin, Play } from "lucide-react";
+import { BookOpen, CalendarDays, Clock, HandHeart, Headphones, Heart, MapPin, Play } from "lucide-react";
 import { UniverseTiles } from "@/components/UniverseTiles";
 import { ClipCard, EventRow, NewsCard, SectionHeader, TestimonyCard } from "@/components/cards";
 import { HomeReadingPlan } from "@/components/HomeReadingPlan";
@@ -103,6 +103,21 @@ export default async function HomePage() {
           </div>
           {speaker && <p className="mt-3 text-sm text-slate-500">Programmes animés par <Link className="text-msa-sky underline" href={`/intervenants/${speaker.slug}`}>{speaker.name}</Link> et les intervenants invités.</p>}
         </section>
+      </div>
+
+      <div className="container-page mt-10 mb-4 grid gap-4 md:grid-cols-3">
+        <Link href="/priere" className="card group flex gap-4 p-5 transition hover:shadow-lg">
+          <HandHeart className="h-9 w-9 shrink-0 text-msa-violet" />
+          <div><p className="font-semibold text-msa-deep group-hover:underline">Sujets de prière</p><p className="text-sm text-slate-600">Partagez vos besoins et priez pour les membres : « Je prie pour toi ».</p></div>
+        </Link>
+        <Link href="/ecouter" className="card group flex gap-4 p-5 transition hover:shadow-lg">
+          <Headphones className="h-9 w-9 shrink-0 text-msa-sky" />
+          <div><p className="font-semibold text-msa-deep group-hover:underline">Écouter les prédications</p><p className="text-sm text-slate-600">En audio, écran éteint, en voiture ou en marchant.</p></div>
+        </Link>
+        <Link href="/dons" className="card group flex gap-4 bg-gradient-to-br from-msa-gold/15 to-white p-5 transition hover:shadow-lg">
+          <Heart className="h-9 w-9 shrink-0 text-msa-gold" />
+          <div><p className="font-semibold text-msa-deep group-hover:underline">Dons et offrandes</p><p className="text-sm text-slate-600">Soutenir l&apos;œuvre de la MSA (Mobile Money, carte).</p></div>
+        </Link>
       </div>
     </>
   );

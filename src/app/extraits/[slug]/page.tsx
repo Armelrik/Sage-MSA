@@ -9,6 +9,7 @@ import { ShareButton } from "@/components/ShareButton";
 import { clipDuration, embedUrl, formatTimecode, watchUrl } from "@/lib/video";
 import { formatDate } from "@/lib/format";
 import { TrackView } from "@/components/TrackView";
+import { ListenButton } from "@/components/AudioPlayer";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -52,6 +53,12 @@ export default async function ClipPage({ params }: Props) {
           <span className="chip bg-msa-mist capitalize">Source : {c.platform}</span>
           {embed && <a href={watchUrl(c.sourceUrl, c.startSeconds)} target="_blank" rel="noopener noreferrer" className="chip chip-off gap-1">Ouvrir sur la plateforme <ExternalLink className="h-3.5 w-3.5" /></a>}
         </div>
+        {c.audioUrl && (
+          <div className="mt-5 flex flex-wrap items-center gap-3 rounded-2xl bg-msa-mist p-4">
+            <ListenButton track={{ id: c.id, slug: c.slug, title: c.title, artist: speaker?.name ?? "MSA", cover: c.cover, src: c.audioUrl }} />
+            <p className="text-sm text-slate-600">Version audio : continuez l&apos;écoute en naviguant sur le site ou écran éteint.</p>
+          </div>
+        )}
         <p className="mt-5 leading-7 text-slate-700">{c.description}</p>
         {c.verses.length > 0 && (
           <div className="mt-6">

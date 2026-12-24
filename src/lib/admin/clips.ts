@@ -6,7 +6,7 @@ import { formatRef } from "@/lib/bible/refs";
 
 export type AdminClip = {
   id: string; slug: string; title: string; description: string; kind: string; url: string; published: boolean;
-  isFullVideo: boolean; startSeconds: number; endSeconds: number | null; fullDuration: string | null; cover: string | null;
+  isFullVideo: boolean; startSeconds: number; endSeconds: number | null; fullDuration: string | null; cover: string | null; audioUrl: string | null;
   eventId: string | null; speakerId: string | null; churchId: string | null; date: string | null; verses: string; testimonyIds: string[];
 };
 
@@ -28,7 +28,7 @@ export async function getClipForEdit(session: Session, id: string): Promise<Admi
     if (!r) return null;
     return {
       id: r.id, slug: r.slug, title: r.title, description: r.description, kind: r.kind, url: String(r.url).replace(/#.*$/, ""),
-      published: r.published, isFullVideo: r.is_full_video, startSeconds: r.start_seconds, endSeconds: r.end_seconds, fullDuration: r.full_duration,
+      published: r.published, isFullVideo: r.is_full_video, startSeconds: r.start_seconds, endSeconds: r.end_seconds, fullDuration: r.full_duration, audioUrl: r.audio_url ?? null,
       cover: r.cover_url, eventId: r.event_id, speakerId: r.speaker_id, churchId: r.church_id,
       date: r.recorded_on ? new Date(r.recorded_on).toISOString().slice(0, 10) : null,
       verses: (r.verses as { b: number; c: number; s: number; e: number | null }[])

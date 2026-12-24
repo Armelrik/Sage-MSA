@@ -17,6 +17,7 @@ export async function Header() {
         <div className="hidden h-8 w-px bg-white/20 lg:block" />
         <NavLinks />
         <div className="ml-auto flex items-center gap-2">
+          <Link href="/dons" className="hidden items-center gap-1.5 whitespace-nowrap rounded-full bg-msa-gold px-3.5 py-1.5 text-sm font-semibold text-msa-deep hover:brightness-105 xl:flex">Faire un don</Link>
           <Link href="/recherche" aria-label="Recherche" className="rounded-full p-2 ring-1 ring-white/30 hover:bg-white/10">
             <Search className="h-5 w-5" />
           </Link>

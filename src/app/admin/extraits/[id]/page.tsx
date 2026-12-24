@@ -19,7 +19,7 @@ export const metadata = { title: "Vidéo — Administration" };
 
 const EMPTY: AdminClip = {
   id: "", slug: "", title: "", description: "", kind: "predication", url: "", published: true, isFullVideo: true, startSeconds: 0,
-  endSeconds: null, fullDuration: null, cover: null, eventId: null, speakerId: null, churchId: null, date: null, verses: "", testimonyIds: [],
+  endSeconds: null, fullDuration: null, cover: null, audioUrl: null, eventId: null, speakerId: null, churchId: null, date: null, verses: "", testimonyIds: [],
 };
 
 export default async function EditClip({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ cree?: string }> }) {
@@ -58,6 +58,8 @@ export default async function EditClip({ params, searchParams }: { params: Promi
           <Select label="Église" name="churchId" defaultValue={clip.churchId} options={refs.churches} empty="—" />
         </Grid>
         <ImageField label="Image de couverture" name="cover" defaultValue={clip.cover} hint="Laissez vide pour utiliser la miniature YouTube." />
+        <Text label="Fichier audio de la prédication (facultatif)" name="audioUrl" type="url" defaultValue={clip.audioUrl} placeholder="https://…/predication.mp3"
+          hint="Lien direct vers un fichier MP3 hébergé en ligne (podcast, archive). Les membres pourront l'écouter écran éteint, sur le site et dans l'application." />
         <Area label="Versets cités" name="verses" defaultValue={clip.verses} rows={2} hint="Séparez par « ; » ou un retour à la ligne. Exemple : Marc 5:34 ; Psaumes 23" />
         <fieldset>
           <legend className="label">Témoignages liés à cette vidéo</legend>

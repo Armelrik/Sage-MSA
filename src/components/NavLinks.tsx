@@ -8,8 +8,9 @@ const LINKS = [
   { href: "/extraits", label: "Extraits" },
   { href: "/bible", label: "Bible" },
   { href: "/meditation", label: "Méditation" },
-  { href: "/news", label: "News MSA" },
-  { href: "/bdm", label: "BDM Magazine" },
+  { href: "/priere", label: "Prière" },
+  { href: "/news", label: "News" },
+  { href: "/bdm", label: "BDM" },
   { href: "/bibliotheque", label: "Sophos" },
 ];
 

@@ -5,6 +5,7 @@ import { Footer } from "@/components/Footer";
 import { MobileTabBar } from "@/components/MobileTabBar";
 import { SITE_URL } from "@/lib/format";
 import { PersonalSync } from "@/components/PersonalSync";
+import { AudioProvider } from "@/components/AudioPlayer";
 import { getSession } from "@/lib/auth";
 import { hasDatabase } from "@/lib/db";
 
@@ -25,10 +26,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="fr">
       <body className="min-h-screen">
         <a href="#contenu" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-2">Aller au contenu</a>
-        <Header />
-        <main id="contenu" className="pb-20 lg:pb-0">{children}</main>
-        <Footer />
-        <MobileTabBar />
+        <AudioProvider>
+          <Header />
+          <main id="contenu" className="pb-20 lg:pb-0">{children}</main>
+          <Footer />
+          <MobileTabBar />
+        </AudioProvider>
         <PersonalSync userId={syncUser} />
       </body>
     </html>

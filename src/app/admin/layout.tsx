@@ -13,6 +13,8 @@ const LINKS: { href: string; label: string; perm: Permission }[] = [
   { href: "/admin/news", label: "News", perm: "news.write" },
   { href: "/admin/bdm", label: "BDM Magazine", perm: "magazine.manage" },
   { href: "/admin/bibliotheque", label: "Sophos", perm: "library.manage" },
+  { href: "/admin/priere", label: "Prière", perm: "prayer.moderate" },
+  { href: "/admin/dons", label: "Dons", perm: "platform.configure" },
   { href: "/admin/utilisateurs", label: "Comptes", perm: "users.manage" },
 ];
 

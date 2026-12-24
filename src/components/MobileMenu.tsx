@@ -5,8 +5,8 @@ import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 
 const LINKS = [
-  ["/", "Accueil"], ["/temoignages", "Témoignages"], ["/extraits", "Extraits"], ["/bible", "Bible"], ["/meditation", "Méditation"],
-  ["/news", "News MSA"], ["/bdm", "BDM Magazine"], ["/bibliotheque", "Bibliothèque Sophos"], ["/programmes", "Programmes"], ["/eglises", "Nos églises"], ["/notifications", "Notifications"], ["/mon-espace", "Mon espace"],
+  ["/", "Accueil"], ["/temoignages", "Témoignages"], ["/extraits", "Extraits"], ["/bible", "Bible"], ["/meditation", "Méditation"], ["/priere", "Prière"], ["/ecouter", "Écouter (audio)"],
+  ["/news", "News MSA"], ["/bdm", "BDM Magazine"], ["/bibliotheque", "Bibliothèque Sophos"], ["/programmes", "Programmes"], ["/eglises", "Nos églises"], ["/dons", "Faire un don"], ["/notifications", "Notifications"], ["/mon-espace", "Mon espace"],
 ];
 
 export function MobileMenu() {

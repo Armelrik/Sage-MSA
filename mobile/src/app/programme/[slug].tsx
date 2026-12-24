@@ -10,6 +10,7 @@ import { useMeta } from "@/lib/useMeta";
 import { C, R, S } from "@/lib/theme";
 import { Button, Card, Chip, ErrorView, Loading, Screen, Section, s as ui } from "@/components/ui";
 import { ClipItem, TestimonyItem } from "@/components/cards";
+import { RegisterCard } from "@/components/RegisterCard";
 
 const STATUS: Record<string, string> = { annonce: "Annoncé", en_cours: "En cours", termine: "Terminé", annule: "Annulé" };
 
@@ -40,6 +41,7 @@ export default function EventScreen() {
           {e.church && <Row icon="business-outline" text={e.church} />}
           {place ? <Button title="Itinéraire" variant="ghost" icon="navigate-outline" onPress={openMap} style={{ marginTop: S.md }} /> : null}
         </Card>
+        {e.registration && new Date(e.endsAt ?? e.startsAt).getTime() >= Date.now() && e.status !== "annule" && <RegisterCard e={e} />}
         {e.description ? <Text style={[ui.p, { marginVertical: S.md }]}>{e.description}</Text> : null}
         {e.sessions.length > 0 && (
           <Section title="Déroulement">

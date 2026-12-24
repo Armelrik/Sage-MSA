@@ -37,6 +37,8 @@ function mapEvent(r: Record<string, unknown>): MsaEvent {
     city: r.city as string, country: r.country as string, venue: r.venue as string, churchId: (r.church_id as string) ?? undefined,
     speakerIds: (r.speaker_ids as string[]) ?? [], poster: (r.poster_url as string) ?? undefined, status: r.status as MsaEvent["status"],
     externalOrganizer: (r.external_organizer as string) ?? undefined, featured: Boolean(r.featured),
+    registrationOpen: Boolean(r.registration_open), capacity: (r.capacity as number | null) ?? undefined,
+    maxSeats: (r.max_seats as number | null) ?? 5, seatsTaken: Number(r.seats_taken ?? 0),
   };
 }
 function mapClip(r: Record<string, unknown>): VideoClip {
@@ -47,6 +49,7 @@ function mapClip(r: Record<string, unknown>): VideoClip {
     eventId: (r.event_id as string) ?? undefined, speakerId: (r.speaker_id as string) ?? undefined, churchId: (r.church_id as string) ?? undefined,
     date: (iso(r.recorded_on) ?? iso(r.created_at))?.slice(0, 10) ?? "", verses: ((r.verses as { b: number; c: number; s: number; e: number | null }[]) ?? []).map((v) => ({ book: bookOsis(v.b), chapter: v.c, verseStart: v.s, verseEnd: v.e ?? undefined })),
     fullDuration: (r.full_duration as string | null) ?? undefined,
+    audioUrl: (r.audio_url as string | null) ?? undefined,
   };
 }
 function mapTestimony(r: Record<string, unknown>): Testimony {
@@ -80,7 +83,8 @@ const CLIP_SELECT = `
 
 const EVENT_SELECT = `
   select e.*, coalesce((select array_agg(speaker_id) from event_speakers es where es.event_id = e.id), '{}') as speaker_ids,
-    (select external_name from event_organizers o where o.event_id = e.id and o.external_name is not null limit 1) as external_organizer
+    (select external_name from event_organizers o where o.event_id = e.id and o.external_name is not null limit 1) as external_organizer,
+    event_seats_taken(e.id) as seats_taken
   from events e`;
 
 const q = async <T>(fn: (c: PoolClient) => Promise<T>) => asVisitor(fn);

@@ -15,6 +15,15 @@ export default function PrivacyPage() {
       <h2 className="text-lg font-semibold">Témoignages</h2>
       <p>Aucun témoignage n&apos;est publié sans votre autorisation explicite et sans validation du comité MSA. Vous pouvez choisir une publication anonyme. Les photos et documents joints sont conservés de façon privée dans la base de données de Sage MSA (hébergée dans l&apos;Union européenne) ; seuls vous et le comité y avez accès. Une photo n&apos;est publiée qu&apos;avec votre accord ; les justificatifs (notamment médicaux) ne sont jamais publics. Une validation éditoriale ne constitue pas une certification médicale.</p>
 
+      <h2 className="text-lg font-semibold">Sujets de prière</h2>
+      <p>Un sujet de prière est visible uniquement par les membres connectés, sous votre nom ou « Anonyme » si vous le choisissez. Le nombre de personnes qui prient est affiché ; leur identité ne l&apos;est jamais. Vous pouvez supprimer un sujet à tout moment. Un sujet signalé par trois membres est masqué et examiné par le comité MSA.</p>
+
+      <h2 className="text-lg font-semibold">Inscriptions aux programmes</h2>
+      <p>Quand vous vous inscrivez à un programme, votre nom, votre e-mail, le nombre de places et, si vous le donnez, votre téléphone sont transmis à l&apos;équipe qui organise les programmes, uniquement pour l&apos;accueil et l&apos;organisation. Vous pouvez annuler votre inscription à tout moment.</p>
+
+      <h2 className="text-lg font-semibold">Dons</h2>
+      <p>Sage MSA ne collecte aucun paiement : le bouton « Faire un don » ouvre la plateforme de dons de la MSA, qui a ses propres conditions.</p>
+
       <h2 className="text-lg font-semibold">Application mobile</h2>
       <p>La connexion est conservée dans l&apos;espace sécurisé du téléphone (trousseau iOS, Keystore Android). Si vous activez les notifications push, un identifiant technique de l&apos;appareil est enregistré pour votre compte et transmis au service de notifications d&apos;Expo, puis d&apos;Apple ou de Google, uniquement pour vous envoyer les notifications que vous avez choisies. La déconnexion le retire.</p>
       <p>Le suivi du temps d&apos;utilisation (« Mon temps »), le journal de méditation et le brouillon d&apos;un témoignage restent uniquement sur votre téléphone : ils ne sont envoyés ni à MSA ni à un tiers. Les photos et documents ne sont lus que lorsque vous les choisissez pour un témoignage ; l&apos;appareil photo n&apos;est utilisé qu&apos;à votre demande.</p>

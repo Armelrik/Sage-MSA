@@ -13,7 +13,10 @@ import { C, R, S } from "@/lib/theme";
 import { Button, Card, Chip, Empty, Screen, Section, s as ui } from "@/components/ui";
 
 const LINKS: { icon: keyof typeof Ionicons.glyphMap; label: string; href: Href }[] = [
+  { icon: "hand-left-outline", label: "Sujets de prière", href: "/priere" },
   { icon: "calendar-outline", label: "Programmes", href: "/programmes" },
+  { icon: "headset-outline", label: "Écouter les prédications", href: "/videos?audio=1" },
+  { icon: "heart-outline", label: "Faire un don", href: "/dons" },
   { icon: "library-outline", label: "Bibliothèque Sophos", href: "/sophos" },
   { icon: "newspaper-outline", label: "News MSA", href: "/news" },
   { icon: "book-outline", label: "BDM Magazine", href: "/bdm" },

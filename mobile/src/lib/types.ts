@@ -17,7 +17,7 @@ export type TestimonyDetail = {
 
 export type ClipCard = {
   id: string; slug: string; title: string; kind: string; date: string; cover: string | null; isFullVideo: boolean;
-  startSeconds: number; endSeconds: number | null; fullDuration: string | null; verses: string[]; platform: string;
+  startSeconds: number; endSeconds: number | null; fullDuration: string | null; verses: string[]; platform: string; audioUrl: string | null;
 };
 
 export type ClipDetail = ClipCard & {
@@ -29,7 +29,18 @@ export type ClipDetail = ClipCard & {
 export type EventCard = {
   id: string; slug: string; name: string; series: string | null; theme: string | null; type: string; status: string;
   startsAt: string; endsAt: string | null; city: string; country: string; venue: string; poster: string | null; church: string | null; featured: boolean;
+  registration: { open: boolean; capacity: number | null; seatsTaken: number; maxSeats: number; seatsLeft: number | null } | null;
 };
+
+export type Registration = { seats: number; phone: string | null; createdAt: string } | null;
+
+export type Prayer = {
+  id: string; authorName: string; isAnonymous: boolean; church?: string; category: string; categoryLabel: string; body: string;
+  status: "publie" | "masque"; answeredAt?: string; answerNote?: string; prayerCount: number; reportCount: number; createdAt: string;
+  mine: boolean; prayedToday: boolean; reportedByMe: boolean;
+};
+
+export type Donations = { url: string | null; title: string; message: string; details: string };
 
 export type EventDetail = EventCard & { description: string; sessions: { date: string; label: string }[]; speakers: Speaker[]; clips: ClipCard[]; testimonies: TestimonyCard[] };
 

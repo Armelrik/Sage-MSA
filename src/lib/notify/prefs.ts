@@ -7,6 +7,8 @@ export const NOTIF_TYPES = [
   ["programme", "Programmes", true],
   ["bdm", "BDM Magazine", true],
   ["sophos", "Bibliothèque Sophos", true],
+  ["priere", "On prie pour mes sujets de prière", true],
+  ["rappel_programme", "Rappels des programmes où je suis inscrit", true],
   ["plan_lecture", "Rappels de plan de lecture", true],
   ["meditation", "Rappel quotidien de méditation", false],
   ["memorisation", "Rappels de mémorisation", false],

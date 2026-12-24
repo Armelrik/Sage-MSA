@@ -11,6 +11,7 @@ import { ImageField } from "@/components/admin/ImageField";
 import { Area, Check, Grid, Select, Text } from "@/components/admin/fields";
 import { NotAllowed } from "@/components/admin/NotAllowed";
 import { deleteEventAction, saveEventAction } from "../actions";
+import { Registrants } from "./Registrants";
 
 export const metadata = { title: "Programme — Administration" };
 
@@ -62,7 +63,16 @@ export default async function EditEvent({ params, searchParams }: { params: Prom
           </div>
         </fieldset>
         <Check label="Mettre à la une sur la page d'accueil (remplace le programme actuel)" name="featured" defaultChecked={e.featured} />
+        <fieldset className="rounded-xl border border-slate-200 p-4">
+          <legend className="label px-1">Inscriptions (« Je participe »)</legend>
+          <Check label="Ouvrir les inscriptions : les membres réservent leur place et reçoivent un rappel la veille et le jour même" name="registrationOpen" defaultChecked={e.registration_open} />
+          <Grid>
+            <Text label="Capacité totale (vide = illimitée)" name="capacity" type="number" defaultValue={e.capacity ?? ""} placeholder="ex. 500" />
+            <Text label="Places max. par inscription" name="maxSeats" type="number" defaultValue={e.max_seats ?? 5} />
+          </Grid>
+        </fieldset>
       </AdminForm>
+      {!isNew && <Registrants session={session} eventId={id} />}
     </div>
   );
 }

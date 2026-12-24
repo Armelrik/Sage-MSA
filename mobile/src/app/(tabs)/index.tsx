@@ -49,6 +49,15 @@ export default function HomeScreen() {
             </View>
           </Card>
 
+          <View style={st.quick}>
+            {([["hand-left-outline", "Prière", "/priere"], ["headset-outline", "Écouter", "/videos?audio=1"], ["heart-outline", "Faire un don", "/dons"]] as const).map(([i, l, h]) => (
+              <Card key={l} onPress={() => router.push(h as never)} label={l} style={st.quickItem}>
+                <Ionicons name={i} size={22} color={l === "Faire un don" ? C.gold : C.blue} />
+                <Text style={st.quickText}>{l}</Text>
+              </Card>
+            ))}
+          </View>
+
           {q.data.featuredEvent && (
             <Section title="À la une">
               <Card style={{ padding: 0, overflow: "hidden" }} onPress={() => router.push(`/programme/${q.data.featuredEvent!.slug}`)} label={q.data.featuredEvent.name}>
@@ -139,4 +148,7 @@ const st = StyleSheet.create({
   poster: { width: "100%", aspectRatio: 4 / 5, maxHeight: 420, backgroundColor: C.deep },
   series: { color: C.violet, fontWeight: "700", fontSize: 13, marginBottom: 2 },
   mag: { width: 70, height: 96, borderRadius: R.sm },
+  quick: { flexDirection: "row", gap: S.sm, marginTop: S.md },
+  quickItem: { flex: 1, alignItems: "center", gap: 4, paddingVertical: S.md, marginBottom: 0 },
+  quickText: { fontWeight: "700", color: C.ink, fontSize: 12 },
 });

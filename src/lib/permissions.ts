@@ -19,6 +19,7 @@ export type Permission =
   | "news.publish"
   | "magazine.manage"
   | "library.manage"
+  | "prayer.moderate"
   | "dashboard.view";
 
 export const ROLE_LABELS: Record<Role, string> = {
@@ -32,7 +33,7 @@ export const ROLE_LABELS: Record<Role, string> = {
 export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
   // Le rôle technique ne donne PAS le droit de publier des contenus éditoriaux.
   super_admin: ["platform.configure", "users.manage", "dashboard.view", "testimony.submit"],
-  comite: ["testimony.review", "testimony.decide", "testimony.publish", "dashboard.view", "testimony.submit"],
+  comite: ["testimony.review", "testimony.decide", "testimony.publish", "prayer.moderate", "dashboard.view", "testimony.submit"],
   media: ["media.manage", "events.manage", "dashboard.view", "testimony.submit"],
   editorial: ["news.write", "news.edit", "news.publish", "magazine.manage", "library.manage", "dashboard.view", "testimony.submit"],
   contributeur: ["testimony.submit"],

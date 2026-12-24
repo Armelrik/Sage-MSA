@@ -32,8 +32,13 @@ export async function saveEventAction(_: ActionState, f: FormData): Promise<Acti
   const speakers = f.getAll("speakers").map(String).filter((s) => UUID.safeParse(s).success);
   const featured = on(f, "featured");
   const external = opt(f, "externalOrganizer");
+  const registrationOpen = on(f, "registrationOpen");
+  const capacity = str(f, "capacity") ? Number(str(f, "capacity")) : null;
+  const maxSeats = Number(str(f, "maxSeats") || 5);
+  if (capacity !== null && (!Number.isInteger(capacity) || capacity < 1 || capacity > 100000)) return { error: "Capacité invalide (nombre de places)." };
+  if (!Number.isInteger(maxSeats) || maxSeats < 1 || maxSeats > 20) return { error: "Places par inscription : entre 1 et 20." };
   const values = [name, opt(f, "series"), opt(f, "theme"), type, str(f, "description"), startsAt, endsAt, country, city, str(f, "venue"),
-    uuidOrNull(str(f, "churchId")), poster, status, featured];
+    uuidOrNull(str(f, "churchId")), poster, status, featured, registrationOpen, capacity, maxSeats];
   try {
     const eventId = await withUser(auth.session.userId, async (c) => {
       if (featured) await c.query("update events set featured = false where featured and id is distinct from $1", [id || null]);
@@ -41,12 +46,13 @@ export async function saveEventAction(_: ActionState, f: FormData): Promise<Acti
       if (id) {
         const r = await c.query(
           `update events set name=$1, series=$2, theme=$3, type=$4, description=$5, starts_at=$6, ends_at=$7, country=$8, city=$9, venue=$10,
-             church_id=$11, poster_url=$12, status=$13, featured=$14, updated_at=now() where id=$15`, [...values, id]);
+             church_id=$11, poster_url=$12, status=$13, featured=$14, registration_open=$15, capacity=$16, max_seats=$17, updated_at=now() where id=$18`, [...values, id]);
         if (!r.rowCount) throw new Error("introuvable");
       } else {
         eid = (await c.query(
-          `insert into events (name, series, theme, type, description, starts_at, ends_at, country, city, venue, church_id, poster_url, status, featured, slug)
-           values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) returning id`,
+          `insert into events (name, series, theme, type, description, starts_at, ends_at, country, city, venue, church_id, poster_url, status, featured,
+             registration_open, capacity, max_seats, slug)
+           values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18) returning id`,
           [...values, await uniqueSlug(c, "events", `${slugify(name)}-${startsAt.slice(0, 10)}`)])).rows[0].id;
       }
       await c.query("delete from event_speakers where event_id = $1", [eid]);

@@ -57,6 +57,8 @@ export async function saveClipAction(_: ActionState, f: FormData): Promise<Actio
   const date = /^\d{4}-\d{2}-\d{2}$/.test(str(f, "date")) ? str(f, "date") : null;
   if (!date) return { error: "Indiquez la date de la prédication." };
   const published = on(f, "published");
+  const audioUrl = opt(f, "audioUrl");
+  if (audioUrl && !/^https:\/\/\S+$/.test(audioUrl)) return { error: "Le lien audio doit commencer par https://" };
 
   try {
     const saved = await withUser(auth.session.userId, async (c) => {
@@ -65,21 +67,21 @@ export async function saveClipAction(_: ActionState, f: FormData): Promise<Actio
         `insert into video_sources (url, platform, duration_seconds, event_id) values ($1,$2,$3,$4)
          on conflict (url) do update set duration_seconds = coalesce(excluded.duration_seconds, video_sources.duration_seconds) returning id`,
         [canon, platform, full && fullDuration ? parseTimecode(fullDuration) : null, ref("eventId")])).rows[0].id;
-      const values = [title, str(f, "description"), kind, start, end, full, cover, ref("speakerId"), ref("churchId"), ref("eventId"), date, published, full ? fullDuration : null, src];
+      const values = [title, str(f, "description"), kind, start, end, full, cover, ref("speakerId"), ref("churchId"), ref("eventId"), date, published, full ? fullDuration : null, src, audioUrl];
       let clipId = id;
       let slug: string;
       if (id) {
         const r = await c.query(
           `update video_clips set title=$1, description=$2, kind=$3, start_seconds=$4, end_seconds=$5, is_full_video=$6, cover_url=$7,
-             speaker_id=$8, church_id=$9, event_id=$10, recorded_on=$11, published=$12, full_duration=$13, source_id=$14
-           where id = $15 returning slug`, [...values, id]);
+             speaker_id=$8, church_id=$9, event_id=$10, recorded_on=$11, published=$12, full_duration=$13, source_id=$14, audio_url=$15
+           where id = $16 returning slug`, [...values, id]);
         if (!r.rowCount) throw new Error("introuvable");
         slug = r.rows[0].slug;
       } else {
         slug = await uniqueSlug(c, "video_clips", slugify(title));
         const r = await c.query(
           `insert into video_clips (title, description, kind, start_seconds, end_seconds, is_full_video, cover_url, speaker_id, church_id, event_id,
-             recorded_on, published, full_duration, source_id, slug) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) returning id`,
+             recorded_on, published, full_duration, source_id, audio_url, slug) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16) returning id`,
           [...values, slug]);
         clipId = r.rows[0].id;
       }

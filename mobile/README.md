@@ -10,6 +10,14 @@ comptes, mêmes témoignages, mêmes règles de confidentialité et de modérati
 - **Témoignages** : recherche, catégories, récit complet, versets associés, photos publiées, partage.
 - **Bible** : versions, livres et chapitres, recherche, témoignages et prédications liés au chapitre.
 - **Vidéos** : extraits et prédications (lecteur YouTube intégré, minutage de l'extrait).
+- **Audio** : bouton « Écouter » sur les prédications qui ont un fichier audio, filtre « Audio » dans Vidéos,
+  mini-lecteur au-dessus des onglets (vitesse, ±15/30 s, reprise) ; lecture écran verrouillé et en arrière-plan
+  avec les commandes de l'écran de verrouillage (`src/lib/audio.tsx`, plugin `expo-audio`).
+- **Prière** (Accueil, Mon espace) : sujets des membres, « Je prie pour toi », publication (anonyme possible),
+  prière exaucée, signalement.
+- **Programmes** : « Je participe » (places, téléphone), ajout à l'agenda, rappels locaux la veille à 19 h et
+  1 h avant (`src/lib/reminders.ts`, remis en phase au démarrage).
+- **Dons** : ouvre la plateforme de dons de la MSA dans le navigateur (aucun paiement dans l'application).
 - **Sophos** : la bibliothèque du Pasteur Jacques Amessan (thèmes, fiche du livre, lecture, achat, partage).
 - **Mon temps** (Mon espace) : temps passé par jour et par rubrique, 7 derniers jours, part consacrée
   à la Bible, à la méditation et à la lecture ; objectif quotidien, rappel de pause, heure du coucher
