@@ -1,0 +1,74 @@
+# Construit un APK Android installable de l'application mobile (signé avec la
+# clé de débogage, pour les tests) et le publie dans une release GitHub.
+# Pour le Play Store, construire un AAB avec EAS (eas build -p android).
+name: Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["mobile/**", ".github/workflows/android-apk.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: mobile
+    env:
+      EXPO_NO_TELEMETRY: "1"
+      EXPO_PUBLIC_API_URL: https://sage-msa.vercel.app
+      NODE_ENV: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Dépendances
+        run: npm ci
+
+      - name: Projet Android (expo prebuild)
+        run: npx expo prebuild --platform android --clean --no-install
+
+      - name: Compilation (Release)
+        run: |
+          cd android
+          ./gradlew assembleRelease --no-daemon \
+            -PreactNativeArchitectures=arm64-v8a,armeabi-v7a \
+            -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1g"
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/SageMSA.apk"
+          ls -lh "$RUNNER_TEMP/SageMSA.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SageMSA-android-apk
+          path: ${{ runner.temp }}/SageMSA.apk
+
+      - name: Release GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="android-build-${{ github.run_number }}"
+          gh release create "$TAG" "$RUNNER_TEMP/SageMSA.apk" \
+            --repo "${{ github.repository }}" --target "${{ github.sha }}" --prerelease \
+            --title "Sage MSA Android — build ${{ github.run_number }}" \
+            --notes "APK Android générée depuis ${{ github.sha }}, signée avec la clé de test : à installer directement sur un téléphone (autoriser les sources inconnues). Pour le Play Store, construire un AAB avec EAS."
