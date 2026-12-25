@@ -301,6 +301,20 @@ insert into site_settings (key, value) values ('dons', '{"url":"https://dons.exa
 select set_config('app.user_id', '', true);
 select pg_temp.check((select value->>'url' from site_settings where key = 'dons') = 'https://dons.example', 'le lien de dons est public');
 
+-- Chapitres lus (privés) ----------------------------------------------------------
+select set_config('app.user_id', (select membre::text from ids), true);
+insert into bible_chapter_reads (user_id, version, book_id, chapter) values ((select membre from ids), 'lsg', 41, 1), ((select membre from ids), 'kjf', 41, 1);
+select pg_temp.check((select count(*) from bible_chapter_reads) = 2, 'un membre voit ses chapitres lus');
+select pg_temp.expect_error($$insert into bible_chapter_reads (user_id, version, book_id, chapter) values ((select autre from ids), 'lsg', 41, 2)$$, 'on ne marque pas un chapitre pour un autre');
+select pg_temp.expect_error($$insert into bible_chapter_reads (user_id, version, book_id, chapter) values ((select membre from ids), 'lsg', 67, 1)$$, 'livre inexistant refusé');
+select set_config('app.user_id', (select autre::text from ids), true);
+select pg_temp.check((select count(*) from bible_chapter_reads) = 0, 'la lecture d''un membre est invisible pour les autres');
+delete from bible_chapter_reads;
+select set_config('app.user_id', '', true);
+select pg_temp.check((select count(*) from bible_chapter_reads) = 0, 'invisible pour un visiteur');
+select set_config('app.user_id', (select membre::text from ids), true);
+select pg_temp.check((select count(*) from bible_chapter_reads) = 2, 'un autre ne peut pas effacer ma lecture');
+
 -- Mise en production : tentatives de connexion et suppression de compte ------------
 select set_config('app.user_id', '', true);
 select pg_temp.expect_error($$select count(*) from auth_failures$$, 'les traces de connexion ne sont pas lisibles');

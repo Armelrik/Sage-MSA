@@ -8,6 +8,7 @@ import { clipsForPassage, getChapter, testimoniesForPassage } from "@/lib/data";
 import { VerseReader } from "@/components/bible/VerseReader";
 import { ChapterPicker } from "@/components/bible/ChapterPicker";
 import { BibleSearchBox } from "@/components/bible/BibleSearchBox";
+import { ReadingTracker } from "@/components/bible/ReadingTracker";
 
 type Props = { params: Promise<{ book: string; chapter: string }>; searchParams: Promise<{ v?: string; compare?: string; hl?: string }> };
 
@@ -99,6 +100,9 @@ export default async function ChapterPage({ params, searchParams }: Props) {
           linkedVerses={[...linked]}
           canonicalHref={`/bible/${book.slug}/${chapter}`}
         />
+
+        <ReadingTracker osis={book.osis} slug={book.slug} bookName={book.name} chapter={chapter} chapters={book.chapters}
+          version={version.code} query={qs({ v: sp.v, compare: sp.compare })} />
 
         <nav className="mt-8 flex justify-between" aria-label="Chapitres">
           {prev ? <Link className="btn btn-ghost" href={`/bible/${prev.book.slug}/${prev.chapter}${qs({ v: sp.v, compare: sp.compare })}`}><ChevronLeft className="h-4 w-4" /> {prev.book.name} {prev.chapter}</Link> : <span />}

@@ -8,6 +8,7 @@ import { api } from "@/lib/api";
 import type { Chapter } from "@/lib/types";
 import { useMeta } from "@/lib/useMeta";
 import { getJSON, setJSON } from "@/lib/storage";
+import { readColor, readIn, useReads, type ReadMap } from "@/lib/reads";
 import { C, R, S } from "@/lib/theme";
 import { Chip, Empty, ErrorView, Loading, Notice, Section, s as ui } from "@/components/ui";
 import { ClipItem, TestimonyItem } from "@/components/cards";
@@ -22,6 +23,7 @@ export default function BibleScreen() {
   const [picker, setPicker] = useState<"book" | "version" | "search" | null>(null);
   const [target, setTarget] = useState<number | null>(null);
   const listRef = useRef<FlatList>(null);
+  const reads = useReads();
 
   // Dernière position lue ; un lien vers un verset (arrivé entre-temps) reste prioritaire.
   useEffect(() => {
@@ -88,6 +90,8 @@ export default function BibleScreen() {
           ListFooterComponent={
             <View>
               {!q.data.complete && q.data.verses.length > 0 && <Notice tone="warn">Extrait : le texte complet de ce chapitre n&apos;est pas encore importé pour cette version.</Notice>}
+              <ReadButton version={pos.version} short={version?.short ?? pos.version.toUpperCase()} done={!!reads.map[pos.version]?.[pos.book]?.includes(pos.chapter)}
+                synced={reads.synced} onPress={(read) => reads.mark(pos.version, pos.book, pos.chapter, read)} />
               <View style={st.nav}>
                 <Pressable onPress={prev} style={st.navBtn} accessibilityLabel="Chapitre précédent"><Ionicons name="chevron-back" size={20} color={C.blue} /><Text style={st.barText}>Précédent</Text></Pressable>
                 <Pressable onPress={next} style={st.navBtn} accessibilityLabel="Chapitre suivant"><Text style={st.barText}>Suivant</Text><Ionicons name="chevron-forward" size={20} color={C.blue} /></Pressable>
@@ -99,7 +103,7 @@ export default function BibleScreen() {
         />
       )}
 
-      <BookPicker visible={picker === "book"} books={books} current={pos} onClose={() => setPicker(null)}
+      <BookPicker visible={picker === "book"} books={books} current={pos} map={reads.map} versions={meta.data?.versions ?? []} onClose={() => setPicker(null)}
         onPick={(b, c) => { setPicker(null); setTarget(null); setPos({ ...pos, book: b, chapter: c }); }} />
       <Sheet visible={picker === "version"} title="Version" onClose={() => setPicker(null)}>
         {meta.data?.versions.map((v) => (
@@ -128,30 +132,76 @@ function Sheet({ visible, title, onClose, children }: { visible: boolean; title:
   );
 }
 
-function BookPicker({ visible, books, current, onClose, onPick }: {
-  visible: boolean; books: { osis: string; name: string; chapters: number; testament: string }[]; current: Pos; onClose: () => void; onPick: (book: string, chapter: number) => void;
+function ReadButton({ version, short, done, synced, onPress }: { version: string; short: string; done: boolean; synced: boolean; onPress: (read: boolean) => void }) {
+  const color = readColor(version);
+  return (
+    <View style={{ marginTop: S.xl, alignItems: "center" }}>
+      <Pressable onPress={() => onPress(!done)} accessibilityRole="button" accessibilityState={{ checked: done }}
+        style={[st.readBtn, done ? { backgroundColor: color } : { borderWidth: 2, borderColor: color }]}>
+        <Ionicons name={done ? "checkmark-circle" : "checkmark-circle-outline"} size={20} color={done ? C.white : color} />
+        <Text style={{ color: done ? C.white : color, fontWeight: "700", fontSize: 15 }}>{done ? `Lu en ${short}` : "J'ai lu ce chapitre"}</Text>
+      </Pressable>
+      <Text style={[ui.small, { textAlign: "center", marginTop: 6 }]}>
+        {done ? "Touchez à nouveau pour retirer la marque." : "Il apparaîtra en couleur dans la liste des chapitres."}
+        {!synced ? " Gardé sur ce téléphone." : ""}
+      </Text>
+    </View>
+  );
+}
+
+function BookPicker({ visible, books, current, map, versions, onClose, onPick }: {
+  visible: boolean; books: { osis: string; name: string; chapters: number; testament: string }[]; current: Pos; map: ReadMap;
+  versions: { code: string; short: string }[]; onClose: () => void; onPick: (book: string, chapter: number) => void;
 }) {
+  const color = readColor(current.version);
+  const used = versions.filter((v) => v.code === current.version || Object.keys(map[v.code] ?? {}).length > 0);
   const [open, setOpen] = useState<string | null>(current.book);
   useEffect(() => { if (visible) setOpen(current.book); }, [visible, current.book]);
   return (
     <Sheet visible={visible} title="Livres" onClose={onClose}>
+      {Object.keys(map).length > 0 && (
+        <View style={st.legend}>
+          {used.map((v) => (
+            <View key={v.code} style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+              <View style={v.code === current.version ? { width: 12, height: 12, borderRadius: 3, backgroundColor: readColor(v.code) } : { width: 8, height: 8, borderRadius: 4, backgroundColor: readColor(v.code) }} />
+              <Text style={ui.small}>Lu en {v.short}{v.code === current.version ? " (version choisie)" : ""}</Text>
+            </View>
+          ))}
+        </View>
+      )}
       {(["AT", "NT"] as const).map((t) => (
         <View key={t} style={{ marginBottom: S.lg }}>
           <Text style={[ui.small, { fontWeight: "700", marginBottom: S.sm }]}>{t === "AT" ? "ANCIEN TESTAMENT" : "NOUVEAU TESTAMENT"}</Text>
           {books.filter((b) => b.testament === t).map((b) => (
             <View key={b.osis}>
               <Pressable style={st.row} onPress={() => setOpen(open === b.osis ? null : b.osis)} accessibilityState={{ expanded: open === b.osis }}>
-                <Text style={[ui.p, b.osis === current.book && { fontWeight: "700", color: C.blue }]}>{b.name}</Text>
+                <Text style={[ui.p, { flex: 1 }, b.osis === current.book && { fontWeight: "700", color: C.blue }]}>{b.name}</Text>
+                {(map[current.version]?.[b.osis]?.length ?? 0) > 0 && (
+                  <Text style={[ui.small, { color, fontWeight: "700", marginRight: S.sm }]}>
+                    {map[current.version][b.osis].length === b.chapters ? "✓ lu" : `${map[current.version][b.osis].length}/${b.chapters}`}
+                  </Text>
+                )}
                 <Ionicons name={open === b.osis ? "chevron-up" : "chevron-down"} size={18} color={C.muted} />
               </Pressable>
               {open === b.osis && (
                 <View style={st.grid}>
-                  {Array.from({ length: b.chapters }, (_, i) => i + 1).map((c) => (
-                    <Pressable key={c} onPress={() => onPick(b.osis, c)} accessibilityLabel={`${b.name} chapitre ${c}`}
-                      style={[st.cell, b.osis === current.book && c === current.chapter && { backgroundColor: C.blue }]}>
-                      <Text style={{ color: b.osis === current.book && c === current.chapter ? C.white : C.ink, fontWeight: "600" }}>{c}</Text>
-                    </Pressable>
-                  ))}
+                  {Array.from({ length: b.chapters }, (_, i) => i + 1).map((c) => {
+                    const inV = readIn(map, b.osis, c);
+                    const mine = inV.includes(current.version);
+                    const here = b.osis === current.book && c === current.chapter;
+                    const label = inV.length ? `, lu en ${inV.map((v) => versions.find((x) => x.code === v)?.short ?? v).join(", ")}` : "";
+                    return (
+                      <Pressable key={c} onPress={() => onPick(b.osis, c)} accessibilityLabel={`${b.name} chapitre ${c}${label}`}
+                        style={[st.cell, mine && { backgroundColor: color }, here && { borderWidth: 2, borderColor: C.deep }]}>
+                        <Text style={{ color: mine ? C.white : C.ink, fontWeight: "600" }}>{c}</Text>
+                        {inV.some((v) => v !== current.version) && (
+                          <View style={st.dots}>
+                            {inV.filter((v) => v !== current.version).map((v) => <View key={v} style={[st.dot, { backgroundColor: readColor(v) }]} />)}
+                          </View>
+                        )}
+                      </Pressable>
+                    );
+                  })}
                 </View>
               )}
             </View>
@@ -201,5 +251,9 @@ const st = StyleSheet.create({
   row: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: C.line },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 8, paddingVertical: S.md },
   cell: { width: 48, height: 44, borderRadius: R.sm, backgroundColor: C.mist, alignItems: "center", justifyContent: "center" },
+  readBtn: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: S.lg, paddingVertical: 12, borderRadius: R.pill },
+  legend: { flexDirection: "row", flexWrap: "wrap", gap: S.md, marginBottom: S.lg, padding: S.md, backgroundColor: C.mist, borderRadius: R.md },
+  dots: { position: "absolute", bottom: 4, flexDirection: "row", gap: 2 },
+  dot: { width: 6, height: 6, borderRadius: 3, borderWidth: 1, borderColor: C.white },
   result: { paddingVertical: S.md, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: C.line },
 });

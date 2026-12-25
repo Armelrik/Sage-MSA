@@ -8,6 +8,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AuthProvider, useAuth } from "@/lib/auth";
 import { UsageProvider } from "@/lib/usage";
 import { AudioProvider } from "@/lib/audio";
+import { ReadsProvider } from "@/lib/reads";
 import { configureNotifications } from "@/lib/push";
 import { appRoute } from "@/lib/format";
 import { api } from "@/lib/api";
@@ -57,6 +58,7 @@ function Root() {
   return (
     <UsageProvider>
     <AudioProvider>
+    <ReadsProvider>
     <Stack
       screenOptions={{
         headerStyle: { backgroundColor: C.deep },
@@ -85,6 +87,7 @@ function Root() {
       <Stack.Screen name="connexion" options={{ title: "Connexion", presentation: "modal" }} />
       <Stack.Screen name="partager" options={{ title: "Partager mon témoignage" }} />
     </Stack>
+    </ReadsProvider>
     </AudioProvider>
     </UsageProvider>
   );

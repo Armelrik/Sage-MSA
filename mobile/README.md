@@ -8,7 +8,8 @@ comptes, mêmes témoignages, mêmes règles de confidentialité et de modérati
 
 - **Accueil** : verset du jour, programme et vidéo à la une, témoignages, vidéos, programmes, News MSA, BDM.
 - **Témoignages** : recherche, catégories, récit complet, versets associés, photos publiées, partage.
-- **Bible** : versions, livres et chapitres, recherche, témoignages et prédications liés au chapitre.
+- **Bible** : versions, livres et chapitres, recherche, témoignages et prédications liés au chapitre ;
+  « J'ai lu ce chapitre » et chapitres lus en couleur par traduction dans la liste des livres (`src/lib/reads.tsx`).
 - **Vidéos** : extraits et prédications (lecteur YouTube intégré, minutage de l'extrait).
 - **Audio** : bouton « Écouter » sur les prédications qui ont un fichier audio, filtre « Audio » dans Vidéos,
   mini-lecteur au-dessus des onglets (vitesse, ±15/30 s, reprise) ; lecture écran verrouillé et en arrière-plan

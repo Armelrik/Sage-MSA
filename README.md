@@ -23,7 +23,7 @@ Sans `DATABASE_URL`, le site tourne sur des **données de démonstration** (affi
 
 - `db/migrations/0001_schema.sql` — modèle de données complet (UUID, `created_at`/`updated_at`, référentiel biblique canonique indépendant des traductions).
 - `db/migrations/0002_security_workflow.sql` — rôles et permissions, **RLS** (rôle `sage_app` + `app.user_id`), machine à états des témoignages appliquée en base et historisée, notifications déclenchées par les événements métier sans doublons, protection des justificatifs médicaux.
-- `db/tests/security_workflow.sql` — 91 contrôles (bibliothèque, gouvernance, confidentialité, notifications, fichiers, comptes, appareils mobiles).
+- `db/tests/security_workflow.sql` — 97 contrôles (bibliothèque, gouvernance, confidentialité, notifications, fichiers, comptes, appareils mobiles).
 
 ```bash
 cp .env.example .env.local     # renseigner DATABASE_URL (Neon) et AUTH_SECRET
@@ -96,6 +96,15 @@ en plus du Web Push du site.
 npm test                                         # logique métier (références, répétition espacée, vidéo, gouvernance)
 psql "$DATABASE_URL_TEST" -f db/tests/security_workflow.sql   # RLS et workflow, sur une base de test
 ```
+
+## Chapitres lus
+
+Sous chaque chapitre, « J'ai lu ce chapitre » le marque pour la traduction affichée. Les chapitres lus
+apparaissent en couleur : une couleur par traduction (LSG bleu, Martin violet, Darby vert, KJF or), dans la
+grille du livre, la liste des chapitres et la page Bible (part lue par livre ; un livre s'ouvre sur le premier
+chapitre non lu). Pas de série ni d'objectif : seulement de quoi se retrouver. Visiteur : gardé sur l'appareil ;
+membre : dans le compte (table `bible_chapter_reads`, RLS propriétaire), partagé entre le site et l'application,
+la lecture faite avant la connexion y est ajoutée. API : `GET/POST /api/v1/me/reading`, `POST /api/v1/me/reading/import`.
 
 ## Prière, audio, inscriptions et dons
 

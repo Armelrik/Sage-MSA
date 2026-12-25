@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { personalStore, type Store } from "@/lib/personal";
+import { setReadsAccount } from "@/lib/useReads";
 
 // Moteur de synchronisation des données personnelles.
 // - Connecté (compte réel) : au chargement, l'état du compte fait foi ; à la
@@ -43,6 +44,7 @@ function merge(server: Store, local: Store): Store {
 export function PersonalSync({ userId }: { userId: string | null }) {
   const ready = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => { setReadsAccount(userId); }, [userId]);
 
   useEffect(() => {
     const local = personalStore.read();
