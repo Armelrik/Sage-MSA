@@ -52,9 +52,14 @@ jobs:
       - name: Compilation (Release)
         run: |
           cd android
-          ./gradlew assembleRelease --no-daemon \
-            -PreactNativeArchitectures=arm64-v8a,armeabi-v7a \
-            -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1g"
+          # Le dépôt de plugins Gradle échoue parfois : jusqu'à 3 essais.
+          for n in 1 2 3; do
+            ./gradlew assembleRelease --no-daemon \
+              -PreactNativeArchitectures=arm64-v8a,armeabi-v7a \
+              -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1g" && break
+            [ "$n" = 3 ] && exit 1
+            echo "Échec de la compilation (essai $n), nouvel essai dans 30 s"; sleep 30
+          done
           cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/SageMSA.apk"
           ls -lh "$RUNNER_TEMP/SageMSA.apk"
 
