@@ -119,7 +119,7 @@ export default function BibleScreen() {
   );
 }
 
-function Sheet({ visible, title, onClose, children }: { visible: boolean; title: string; onClose: () => void; children: React.ReactNode }) {
+function Sheet({ visible, title, onClose, children, scrollRef }: { visible: boolean; title: string; onClose: () => void; children: React.ReactNode; scrollRef?: React.RefObject<React.ComponentRef<typeof ScrollView> | null> }) {
   const insets = useSafeAreaInsets();
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose} presentationStyle="pageSheet">
@@ -127,7 +127,7 @@ function Sheet({ visible, title, onClose, children }: { visible: boolean; title:
         <Text style={ui.h2}>{title}</Text>
         <Pressable onPress={onClose} accessibilityLabel="Fermer" hitSlop={10}><Ionicons name="close" size={26} color={C.ink} /></Pressable>
       </View>
-      <ScrollView contentContainerStyle={{ padding: S.lg, paddingBottom: insets.bottom + S.xl }} keyboardShouldPersistTaps="handled">{children}</ScrollView>
+      <ScrollView ref={scrollRef} contentContainerStyle={{ padding: S.lg, paddingBottom: insets.bottom + S.xl }} keyboardShouldPersistTaps="handled">{children}</ScrollView>
     </Modal>
   );
 }
@@ -157,8 +157,21 @@ function BookPicker({ visible, books, current, map, versions, onClose, onPick }:
   const used = versions.filter((v) => v.code === current.version || Object.keys(map[v.code] ?? {}).length > 0);
   const [open, setOpen] = useState<string | null>(current.book);
   useEffect(() => { if (visible) setOpen(current.book); }, [visible, current.book]);
+  // À l'ouverture, la liste se place sur le livre en cours (position mesurée au rendu).
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const sectionY = useRef<Record<string, number>>({});
+  const bookY = useRef<number | null>(null);
+  const placed = useRef(false);
+  useEffect(() => { if (visible) { placed.current = false; bookY.current = null; } }, [visible]);
+  const place = () => {
+    const t = books.find((b) => b.osis === current.book)?.testament;
+    const top = t ? sectionY.current[t] : undefined;
+    if (placed.current || top === undefined || bookY.current === null) return;
+    placed.current = true;
+    scrollRef.current?.scrollTo({ y: Math.max(0, top + bookY.current - S.sm), animated: false });
+  };
   return (
-    <Sheet visible={visible} title="Livres" onClose={onClose}>
+    <Sheet visible={visible} title="Livres" onClose={onClose} scrollRef={scrollRef}>
       {Object.keys(map).length > 0 && (
         <View style={st.legend}>
           {used.map((v) => (
@@ -170,10 +183,10 @@ function BookPicker({ visible, books, current, map, versions, onClose, onPick }:
         </View>
       )}
       {(["AT", "NT"] as const).map((t) => (
-        <View key={t} style={{ marginBottom: S.lg }}>
+        <View key={t} style={{ marginBottom: S.lg }} onLayout={(e) => { sectionY.current[t] = e.nativeEvent.layout.y; place(); }}>
           <Text style={[ui.small, { fontWeight: "700", marginBottom: S.sm }]}>{t === "AT" ? "ANCIEN TESTAMENT" : "NOUVEAU TESTAMENT"}</Text>
           {books.filter((b) => b.testament === t).map((b) => (
-            <View key={b.osis}>
+            <View key={b.osis} onLayout={b.osis === current.book ? (e) => { bookY.current = e.nativeEvent.layout.y; place(); } : undefined}>
               <Pressable style={st.row} onPress={() => setOpen(open === b.osis ? null : b.osis)} accessibilityState={{ expanded: open === b.osis }}>
                 <Text style={[ui.p, { flex: 1 }, b.osis === current.book && { fontWeight: "700", color: C.blue }]}>{b.name}</Text>
                 {(map[current.version]?.[b.osis]?.length ?? 0) > 0 && (
