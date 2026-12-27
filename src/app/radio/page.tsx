@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ListenButton } from "@/components/AudioPlayer";
 export const metadata: Metadata = { title: "Radio MSA", description: "Écoutez les enseignements de Jacques Amessan." };
 export const dynamic = "force-dynamic";
 export default function RadioPage() {
@@ -12,7 +13,7 @@ export default function RadioPage() {
         <h1 className="mt-4 text-4xl font-bold">Radio MSA</h1>
         <p className="mt-3 text-lg">Les enseignements de Jacques Amessan</p>
         <p className="mt-6 text-sm" role="status">{stream ? "Flux disponible à l’écoute" : "La radio est en préparation."}</p>
-        {stream && <audio className="mt-4 w-full" controls preload="none" src={stream}>Votre navigateur ne prend pas en charge la lecture audio.</audio>}
+        {stream && <div className="mt-4"><ListenButton track={{ id: "radio-msa", slug: "radio", title: "Radio MSA", artist: "Jacques Amessan", cover: "/radio-cover.svg", src: stream, live: true }} /></div>}
         <p className="mt-6 text-sm">La foi vient de ce qu’on entend. — Romains 10:17</p>
       </div>
       <h2 className="mt-10 text-2xl font-semibold">Retrouver les enseignements</h2>
