@@ -9,6 +9,8 @@ import { VerseReader } from "@/components/bible/VerseReader";
 import { ChapterPicker } from "@/components/bible/ChapterPicker";
 import { BibleSearchBox } from "@/components/bible/BibleSearchBox";
 import { ReadingTracker } from "@/components/bible/ReadingTracker";
+import { getTeaching } from "@/lib/teaching/data";
+import { GROUP_COLORS, groupOf, type BookContent } from "@/lib/teaching/structure";
 
 type Props = { params: Promise<{ book: string; chapter: string }>; searchParams: Promise<{ v?: string; compare?: string; hl?: string }> };
 
@@ -38,12 +40,14 @@ export default async function ChapterPage({ params, searchParams }: Props) {
 
   const version = versionByCode(sp.v);
   const compare = sp.compare ? versionByCode(sp.compare) : null;
-  const [main, other, testimonies, clips] = await Promise.all([
+  const [main, other, testimonies, clips, sheet] = await Promise.all([
     getChapter(version.code, book.osis, chapter),
     compare && compare.code !== version.code ? getChapter(compare.code, book.osis, chapter) : Promise.resolve(null),
     testimoniesForPassage(book.osis, chapter),
     clipsForPassage(book.osis, chapter),
+    getTeaching<BookContent>("livre", book.osis).catch(() => null),
   ]);
+  const group = groupOf(book);
 
   const [hlStart, hlEnd] = (sp.hl ?? "").split("-").map(Number);
   const idx = BOOKS.indexOf(book);
@@ -111,6 +115,11 @@ export default async function ChapterPage({ params, searchParams }: Props) {
       </div>
 
       <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
+        <Link href={`/comprendre/livres/${book.slug}`} className="card block p-4 hover:ring-msa-sky" style={{ boxShadow: `inset 4px 0 0 ${GROUP_COLORS[group.key]}` }}>
+          <span className="text-xs font-semibold uppercase tracking-wide" style={{ color: GROUP_COLORS[group.key] }}>Comprendre la Bible · {group.name}</span>
+          <span className="mt-1 block font-semibold text-msa-deep">{sheet?.subtitle || `Comprendre ${book.name}`}</span>
+          <span className="mt-1 block text-sm text-slate-600">{sheet?.content.centralIdea || (sheet ? sheet.summary : "Situer ce chapitre dans le livre et dans l'ensemble des Écritures.")}</span>
+        </Link>
         <h2 className="text-lg font-bold text-msa-blue">Associé dans Sage MSA</h2>
         <details className="card p-4" open={testimonies.length > 0}>
           <summary className="flex cursor-pointer items-center gap-2 font-semibold"><Users className="h-5 w-5 text-msa-violet" /> Témoignages liés ({testimonies.length})</summary>

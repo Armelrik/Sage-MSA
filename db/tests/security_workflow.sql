@@ -315,6 +315,28 @@ select pg_temp.check((select count(*) from bible_chapter_reads) = 0, 'invisible 
 select set_config('app.user_id', (select membre::text from ids), true);
 select pg_temp.check((select count(*) from bible_chapter_reads) = 2, 'un autre ne peut pas effacer ma lecture');
 
+-- Comprendre la Bible : rédaction par l'équipe, publication par le comité ------------
+select set_config('app.user_id', '', true);
+select pg_temp.check((select count(*) from teaching_entries where kind = 'livre' and key = 'Gen') = 1, 'un visiteur lit une fiche publiée');
+select set_config('app.user_id', (select membre::text from ids), true);
+select pg_temp.expect_error($$insert into teaching_entries (kind, key, title) values ('livre', 'Exod', 'Exode')$$, 'un membre ne rédige pas de fiche');
+select set_config('app.user_id', (select redac::text from ids), true);
+insert into teaching_entries (kind, key, title, status) values ('livre', 'Exod', 'Exode', 'brouillon');
+update teaching_entries set status = 'a_valider' where kind = 'livre' and key = 'Exod';
+select pg_temp.expect_error($$update teaching_entries set status = 'publie' where kind = 'livre' and key = 'Exod'$$, 'l''équipe éditoriale ne publie pas seule');
+select pg_temp.expect_error($$insert into teaching_entries (kind, key, title, status) values ('livre', 'Lev', 'Lévitique', 'publie')$$, 'ni directement à la création');
+select pg_temp.expect_error($$update teaching_entries set summary = 'x' where kind = 'livre' and key = 'Gen'$$, 'une fiche publiée n''est modifiée que par le comité');
+select pg_temp.expect_error($$delete from teaching_entries where kind = 'livre' and key = 'Gen'$$, 'ni supprimée');
+select set_config('app.user_id', '', true);
+select pg_temp.check((select count(*) from teaching_entries where key = 'Exod') = 0, 'une fiche à valider est invisible du public');
+select set_config('app.user_id', (select comite::text from ids), true);
+update teaching_entries set status = 'publie' where kind = 'livre' and key = 'Exod';
+select pg_temp.check((select published_at is not null from teaching_entries where key = 'Exod'), 'le comité publie (date de publication)');
+update teaching_entries set status = 'brouillon' where kind = 'livre' and key = 'Gen';
+select set_config('app.user_id', '', true);
+select pg_temp.check((select count(*) from teaching_entries where key in ('Exod', 'Gen')) = 1, 'publiée visible, retirée invisible');
+select set_config('app.user_id', (select membre::text from ids), true);
+
 -- Mise en production : tentatives de connexion et suppression de compte ------------
 select set_config('app.user_id', '', true);
 select pg_temp.expect_error($$select count(*) from auth_failures$$, 'les traces de connexion ne sont pas lisibles');

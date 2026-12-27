@@ -23,7 +23,7 @@ Sans `DATABASE_URL`, le site tourne sur des **données de démonstration** (affi
 
 - `db/migrations/0001_schema.sql` — modèle de données complet (UUID, `created_at`/`updated_at`, référentiel biblique canonique indépendant des traductions).
 - `db/migrations/0002_security_workflow.sql` — rôles et permissions, **RLS** (rôle `sage_app` + `app.user_id`), machine à états des témoignages appliquée en base et historisée, notifications déclenchées par les événements métier sans doublons, protection des justificatifs médicaux.
-- `db/tests/security_workflow.sql` — 97 contrôles (bibliothèque, gouvernance, confidentialité, notifications, fichiers, comptes, appareils mobiles).
+- `db/tests/security_workflow.sql` — 106 contrôles (bibliothèque, gouvernance, confidentialité, notifications, fichiers, comptes, appareils mobiles).
 
 ```bash
 cp .env.example .env.local     # renseigner DATABASE_URL (Neon) et AUTH_SECRET
@@ -96,6 +96,20 @@ en plus du Web Push du site.
 npm test                                         # logique métier (références, répétition espacée, vidéo, gouvernance)
 psql "$DATABASE_URL_TEST" -f db/tests/security_workflow.sql   # RLS et workflow, sur une base de test
 ```
+
+## Comprendre la Bible
+
+Méthode d'enseignement « de la vision globale à la révélation des principes » (`/comprendre`) : 7 niveaux
+(Bible entière → Testaments → 10 groupes de livres → fiche de chacun des 66 livres → chapitres → versets →
+application personnelle), parcours transversaux par principes spirituels, charte doctrinale et méthodologique.
+Les niveaux 5 à 7 renvoient à la Bible, à la recherche et à la méditation. Chaque fiche de livre suit
+14 rubriques (identité, résumé, objectif divin… méditation), un tableau des principes et les connexions bibliques ;
+les références écrites en toutes lettres deviennent des liens vers la Bible.
+
+Contenus dans `teaching_entries` (migration 0011, avec le texte de départ : Bible entière, Testaments, groupes,
+Genèse, 12 parcours, charte). Administration → Comprendre la Bible : l'équipe éditoriale (`teaching.write`) rédige
+et soumet ; le comité (`teaching.publish`) valide, publie, modifie une fiche publiée ou la retire (garanti en base).
+API : `GET /api/v1/understanding`, `/understanding/books/{osis}`, `/understanding/groups/{key}`.
 
 ## Chapitres lus
 

@@ -81,6 +81,10 @@ function Root() {
       <Stack.Screen name="priere/index" options={{ title: "Sujets de prière" }} />
       <Stack.Screen name="priere/[id]" options={{ title: "Sujet de prière" }} />
       <Stack.Screen name="dons" options={{ title: "Dons et offrandes" }} />
+      <Stack.Screen name="comprendre/index" options={{ title: "Comprendre la Bible" }} />
+      <Stack.Screen name="comprendre/livre/[osis]" options={{ title: "Fiche du livre" }} />
+      <Stack.Screen name="comprendre/groupe/[key]" options={{ title: "Groupe de livres" }} />
+      <Stack.Screen name="comprendre/charte" options={{ title: "Charte" }} />
       <Stack.Screen name="meditation" options={{ title: "Méditation du jour" }} />
       <Stack.Screen name="recherche" options={{ title: "Recherche" }} />
       <Stack.Screen name="notifications" options={{ title: "Notifications" }} />

@@ -105,7 +105,18 @@ export default async function HomePage() {
         </section>
       </div>
 
-      <div className="container-page mt-10 mb-4 grid gap-4 md:grid-cols-3">
+      <div className="container-page mt-10">
+        <Link href="/comprendre" className="group flex flex-col gap-4 overflow-hidden rounded-2xl bg-gradient-to-br from-msa-deep via-msa-blue to-msa-violet p-6 text-white sm:flex-row sm:items-center">
+          <div className="flex-1">
+            <p className="text-xs font-semibold uppercase tracking-wider text-msa-gold">Méthode d&apos;enseignement biblique</p>
+            <p className="mt-1 text-xl font-bold">Comprendre la Bible</p>
+            <p className="mt-1 max-w-2xl text-white/80">De la vision globale à la révélation des principes : la Bible entière, les deux Testaments, les groupes de livres et une fiche pour chacun des 66 livres.</p>
+          </div>
+          <span className="btn bg-white text-msa-deep group-hover:bg-msa-mist">Commencer</span>
+        </Link>
+      </div>
+
+      <div className="container-page mt-4 mb-4 grid gap-4 md:grid-cols-3">
         <Link href="/priere" className="card group flex gap-4 p-5 transition hover:shadow-lg">
           <HandHeart className="h-9 w-9 shrink-0 text-msa-violet" />
           <div><p className="font-semibold text-msa-deep group-hover:underline">Sujets de prière</p><p className="text-sm text-slate-600">Partagez vos besoins et priez pour les membres : « Je prie pour toi ».</p></div>

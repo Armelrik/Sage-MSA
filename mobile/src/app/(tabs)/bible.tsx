@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { FlatList, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams, type Href } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQuery } from "@tanstack/react-query";
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -71,7 +71,8 @@ export default function BibleScreen() {
           <Text style={st.barText}>{version?.short ?? pos.version.toUpperCase()}</Text>
           <Ionicons name="chevron-down" size={16} color={C.blue} />
         </Pressable>
-        <Pressable style={st.icon} onPress={() => setPicker("search")} accessibilityLabel="Rechercher dans la Bible"><Ionicons name="search" size={20} color={C.blue} /></Pressable>
+        <Pressable style={st.icon} onPress={() => router.push("/comprendre" as Href)} accessibilityLabel="Comprendre la Bible"><Ionicons name="school-outline" size={21} color={C.blue} /></Pressable>
+        <Pressable style={[st.icon, { marginLeft: 0 }]} onPress={() => setPicker("search")} accessibilityLabel="Rechercher dans la Bible"><Ionicons name="search" size={20} color={C.blue} /></Pressable>
       </View>
       {q.isPending ? <Loading /> : q.isError ? <ErrorView error={q.error} onRetry={() => q.refetch()} /> : (
         <FlatList
@@ -96,6 +97,14 @@ export default function BibleScreen() {
                 <Pressable onPress={prev} style={st.navBtn} accessibilityLabel="Chapitre précédent"><Ionicons name="chevron-back" size={20} color={C.blue} /><Text style={st.barText}>Précédent</Text></Pressable>
                 <Pressable onPress={next} style={st.navBtn} accessibilityLabel="Chapitre suivant"><Text style={st.barText}>Suivant</Text><Ionicons name="chevron-forward" size={20} color={C.blue} /></Pressable>
               </View>
+              <Pressable onPress={() => router.push(`/comprendre/livre/${pos.book}` as Href)} style={st.understand} accessibilityRole="button">
+                <Ionicons name="school-outline" size={22} color={C.violet} />
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontWeight: "700", color: C.deep }}>Comprendre {q.data.book.name}</Text>
+                  <Text style={ui.small}>Situer ce chapitre dans le livre et dans l&apos;ensemble des Écritures.</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color={C.muted} />
+              </Pressable>
               {q.data.testimonies.length > 0 && <Section title="Témoignages liés à ce chapitre">{q.data.testimonies.map((t) => <TestimonyItem key={t.id} t={t} />)}</Section>}
               {q.data.clips.length > 0 && <Section title="Prédications sur ce chapitre">{q.data.clips.map((c) => <ClipItem key={c.id} c={c} wide />)}</Section>}
             </View>
@@ -264,6 +273,7 @@ const st = StyleSheet.create({
   row: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: C.line },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 8, paddingVertical: S.md },
   cell: { width: 48, height: 44, borderRadius: R.sm, backgroundColor: C.mist, alignItems: "center", justifyContent: "center" },
+  understand: { flexDirection: "row", alignItems: "center", gap: S.md, marginTop: S.xl, padding: S.md, borderRadius: R.md, backgroundColor: C.mist },
   readBtn: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: S.lg, paddingVertical: 12, borderRadius: R.pill },
   legend: { flexDirection: "row", flexWrap: "wrap", gap: S.md, marginBottom: S.lg, padding: S.md, backgroundColor: C.mist, borderRadius: R.md },
   dots: { position: "absolute", bottom: 4, flexDirection: "row", gap: 2 },

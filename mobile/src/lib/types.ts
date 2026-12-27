@@ -86,3 +86,36 @@ export type Me = {
   user: { id: string; name: string; roles: string[] }; unread: number;
   submissions: { id: string; slug: string; title: string; status: string; statusLabel: string; submittedAt: string | null }[];
 };
+
+// Comprendre la Bible
+export type Seg = { text: string; ref?: VerseRef };
+export type Rich = { type: "p" | "ul"; lines: Seg[][] }[];
+export type UGroupRef = { key: string; name: string; testament: "AT" | "NT"; color: string; count: number };
+export type UBookRef = { osis: string; slug: string; name: string; chapters: number; hasSheet: boolean };
+export type Understanding = {
+  module: { title: string; subtitle: string; verse: { ref: string; text: string } };
+  levels: { n: string; title: string; text: string }[];
+  bible: { title: string; subtitle: string; summary: Rich; conclusion: string; refs: Seg[]; axes: { name: string; message: string; development: Rich }[]; testamentsNote: string; founding: Rich } | null;
+  testaments: { key: string; title: string; subtitle: string; label: string; summary: string; principles: string[] }[];
+  groups: (UGroupRef & { dimension: string; books: UBookRef[] })[];
+  themes: { key: string; title: string; summary: Rich; items: { label: string; osis: string | null }[] }[];
+  charter: { title: string; subtitle: string; foundations: string[]; distinctions: { title: string; text: string }[]; note: Rich } | null;
+};
+export type BookSheet = {
+  book: UBookRef & { testament: "AT" | "NT" };
+  group: UGroupRef;
+  sheet: {
+    subtitle: string; summary: string; centralIdea: Seg[];
+    sections: { key: string; n: number; title: string; body: Rich }[];
+    principles: { principle: string; ref: Seg[]; teaching: Seg[] }[];
+    connections: { from: Seg[]; to: Seg[]; ref: Seg[] }[];
+  } | null;
+  pending: { n: number; title: string; hint: string }[];
+  prev: { osis: string; name: string } | null;
+  next: { osis: string; name: string } | null;
+};
+export type GroupDetail = {
+  group: UGroupRef & { dimension: string; summary: Rich };
+  books: (UBookRef & { subtitle: string })[];
+  sections: { key: string; title: string; body: Rich }[];
+};
