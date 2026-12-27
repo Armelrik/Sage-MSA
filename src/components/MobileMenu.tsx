@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 
 const LINKS = [
-  ["/", "Accueil"], ["/temoignages", "Témoignages"], ["/extraits", "Extraits"], ["/bible", "Bible"], ["/comprendre", "Comprendre la Bible"], ["/meditation", "Méditation"], ["/priere", "Prière"], ["/ecouter", "Écouter (audio)"],
+  ["/", "Accueil"], ["/temoignages", "Témoignages"], ["/extraits", "Extraits"], ["/bible", "Bible"], ["/comprendre", "Comprendre la Bible"], ["/meditation", "Méditation"], ["/priere", "Prière"], ["/ecouter", "Écouter (audio)"], ["/radio", "Radio MSA"],
   ["/news", "News MSA"], ["/bdm", "BDM Magazine"], ["/bibliotheque", "Bibliothèque Sophos"], ["/programmes", "Programmes"], ["/eglises", "Nos églises"], ["/dons", "Faire un don"], ["/notifications", "Notifications"], ["/mon-espace", "Mon espace"],
 ];
 
