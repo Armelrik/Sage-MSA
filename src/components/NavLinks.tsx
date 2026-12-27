@@ -6,6 +6,7 @@ const LINKS = [
   { href: "/", label: "Accueil" },
   { href: "/temoignages", label: "Témoignages" },
   { href: "/extraits", label: "Extraits" },
+  { href: "/radio", label: "Radio" },
   { href: "/bible", label: "Bible" },
   { href: "/meditation", label: "Méditation" },
   { href: "/priere", label: "Prière" },
