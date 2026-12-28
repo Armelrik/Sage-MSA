@@ -5,17 +5,19 @@ import { router, useSegments } from "expo-router";
 import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from "expo-audio";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { api } from "./api";
 import { getItem, setItem } from "./storage";
+import type { RadioState } from "./types";
 import { C, R, S } from "./theme";
 
 // Prédications audio : la lecture continue écran verrouillé et en arrière-plan,
 // avec les commandes sur l'écran de verrouillage (iOS et Android).
 
-export type AudioTrack = { id: string; slug: string; title: string; artist: string; cover: string | null; src: string };
+export type AudioTrack = { id: string; slug: string; title: string; artist: string; cover: string | null; src: string; live?: boolean };
 
 type Ctx = {
   track: AudioTrack | null; playing: boolean; currentTime: number; duration: number; rate: number;
-  play: (t: AudioTrack) => void; toggle: () => void; seekBy: (s: number) => void; cycleRate: () => void; close: () => void;
+  play: (t: AudioTrack) => void; toggle: () => void; playRadio: () => Promise<string | null>; seekBy: (s: number) => void; cycleRate: () => void; close: () => void;
 };
 const AudioCtx = createContext<Ctx | null>(null);
 export const useAudio = () => useContext(AudioCtx)!;
@@ -34,15 +36,19 @@ export function AudioProvider({ children }: { children: ReactNode }) {
   const [track, setTrack] = useState<AudioTrack | null>(null);
   const [rate, setRate] = useState(1);
   const lastSaved = useRef(0);
+  // Webradio : piste à l'antenne, fin prévue (heure serveur) et écart d'horloge.
+  const live = useRef<{ id: string; endsAt: number; skew: number } | null>(null);
+  const pendingSeek = useRef<number | null>(null);
+  const syncing = useRef(false);
 
   useEffect(() => {
     setAudioModeAsync({ playsInSilentMode: true, shouldPlayInBackground: true, interruptionMode: "doNotMix" }).catch(() => {});
     getItem(TRACK).then((v) => { if (v) { try { setTrack(JSON.parse(v)); } catch { /* rien */ } } });
   }, []);
 
-  // Position mémorisée toutes les 10 s pour reprendre plus tard.
+  // Position mémorisée toutes les 10 s pour reprendre plus tard (pas pour la radio).
   useEffect(() => {
-    if (!track || !status.isLoaded) return;
+    if (!track || track.live || !status.isLoaded) return;
     const t = Math.floor(status.currentTime);
     if (Math.abs(t - lastSaved.current) < 10 && !status.didJustFinish) return;
     lastSaved.current = t;
@@ -65,7 +71,53 @@ export function AudioProvider({ children }: { children: ReactNode }) {
     if (autoplay) player.play();
   }, [player, rate]);
 
+  /**
+   * Rejoint la radio là où elle en est : même piste, même seconde pour tous.
+   * Renvoie un message d'erreur, ou null. « after » : piste qui vient de finir.
+   */
+  const playRadio = useCallback(async (after?: string): Promise<string | null> => {
+    if (syncing.current) return null;
+    syncing.current = true;
+    try {
+      const t0 = Date.now();
+      const r = await api<RadioState>("/radio");
+      const skew = r.serverTime - (t0 + Date.now()) / 2;
+      if (!r.onAir || !r.now) { player.pause(); return "La radio n'est pas à l'antenne pour le moment."; }
+      const following = after && r.now.id === after && r.next[0];
+      const cur = following ? { ...r.next[0], offset: 0, endsAt: Date.now() + skew + 3600e3 } : r.now;
+      live.current = { id: cur.id, endsAt: cur.endsAt, skew };
+      const t: AudioTrack = { id: `radio:${cur.id}`, slug: "", title: cur.title, artist: cur.artist ? `${r.name} · ${cur.artist}` : r.name, cover: null, src: cur.src, live: true };
+      setTrack(t);
+      setItem(TRACK, JSON.stringify(t)).catch(() => {});
+      player.replace({ uri: cur.src });
+      player.setPlaybackRate(1);
+      pendingSeek.current = cur.offset + (following ? 0 : (Date.now() - t0) / 1000);
+      if (Platform.OS !== "web") {
+        player.setActiveForLockScreen(true, { title: t.title, artist: t.artist, albumTitle: r.name }, { showSeekBackward: false, showSeekForward: false });
+      }
+      player.play();
+      return null;
+    } catch (e) {
+      return (e as Error).message || "Impossible de joindre la radio.";
+    } finally {
+      syncing.current = false;
+    }
+  }, [player]);
+
+  // Radio : position appliquée une fois le fichier chargé ; enchaînement en fin de piste.
+  useEffect(() => {
+    if (!track?.live || !status.isLoaded) return;
+    if (pendingSeek.current != null && status.duration > 0) {
+      const p = pendingSeek.current; pendingSeek.current = null;
+      if (p > 1) void player.seekTo(Math.min(p, status.duration - 1)).catch(() => {});
+      return;
+    }
+    const l = live.current;
+    if (status.didJustFinish || (l && status.playing && Date.now() + l.skew > l.endsAt + 2000)) void playRadio(l?.id);
+  }, [track, status.isLoaded, status.duration, status.didJustFinish, status.playing, status.currentTime, player, playRadio]);
+
   const play = useCallback((t: AudioTrack) => {
+    live.current = null;
     if (track?.src === t.src && status.isLoaded) { player.play(); return; }
     setTrack(t);
     setItem(TRACK, JSON.stringify(t)).catch(() => {});
@@ -74,10 +126,11 @@ export function AudioProvider({ children }: { children: ReactNode }) {
 
   const toggle = useCallback(() => {
     if (!track) return;
+    if (track.live) { if (status.playing) player.pause(); else void playRadio(); return; }
     if (status.playing) player.pause();
     else if (!status.isLoaded) void load(track, true);
     else player.play();
-  }, [track, status.playing, status.isLoaded, player, load]);
+  }, [track, status.playing, status.isLoaded, player, load, playRadio]);
 
   const seekBy = useCallback((s: number) => {
     void player.seekTo(Math.max(0, Math.min(status.duration || Infinity, status.currentTime + s)));
@@ -92,13 +145,14 @@ export function AudioProvider({ children }: { children: ReactNode }) {
   const close = useCallback(() => {
     player.pause();
     if (Platform.OS !== "web") player.clearLockScreenControls();
+    live.current = null;
     setTrack(null);
     setItem(TRACK, null).catch(() => {});
   }, [player]);
 
   const value = useMemo<Ctx>(() => ({
-    track, playing: status.playing, currentTime: status.currentTime, duration: status.duration, rate, play, toggle, seekBy, cycleRate, close,
-  }), [track, status.playing, status.currentTime, status.duration, rate, play, toggle, seekBy, cycleRate, close]);
+    track, playing: status.playing, currentTime: status.currentTime, duration: status.duration, rate, play, toggle, playRadio: () => playRadio(), seekBy, cycleRate, close,
+  }), [track, status.playing, status.currentTime, status.duration, rate, play, toggle, playRadio, seekBy, cycleRate, close]);
 
   return <AudioCtx.Provider value={value}>{children}<MiniPlayer /></AudioCtx.Provider>;
 }
@@ -117,6 +171,23 @@ function MiniPlayer() {
   if (!a.track) return null;
   const inTabs = segments[0] === "(tabs)";
   const progress = a.duration ? Math.min(a.currentTime / a.duration, 1) : 0;
+  if (a.track.live) {
+    return (
+      <View style={[st.wrap, { bottom: inTabs ? insets.bottom + 54 : insets.bottom + 8 }]} accessibilityLabel="Radio MSA en direct">
+        <Pressable style={st.row} onPress={() => router.push("/radio")}>
+          <View style={[st.cover, { alignItems: "center", justifyContent: "center", backgroundColor: C.danger }]}><Ionicons name="radio" size={22} color={C.white} /></View>
+          <View style={{ flex: 1 }}>
+            <Text numberOfLines={1} style={st.title}>{a.track.title}</Text>
+            <Text numberOfLines={1} style={st.sub}><Text style={{ color: "#FF8A8A", fontWeight: "800" }}>● DIRECT</Text>  {a.track.artist}</Text>
+          </View>
+          <Pressable onPress={a.toggle} style={st.play} accessibilityLabel={a.playing ? "Pause" : "Reprendre le direct"}>
+            <Ionicons name={a.playing ? "pause" : "play"} size={22} color={C.deep} />
+          </Pressable>
+          <Pressable onPress={a.close} hitSlop={8} accessibilityLabel="Fermer le lecteur"><Ionicons name="close" size={20} color="#C8D3EC" /></Pressable>
+        </Pressable>
+      </View>
+    );
+  }
   return (
     <View style={[st.wrap, { bottom: inTabs ? insets.bottom + 54 : insets.bottom + 8 }]} accessibilityLabel="Lecteur audio">
       <View style={[st.progress, { width: `${progress * 100}%` }]} />

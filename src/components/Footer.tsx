@@ -18,6 +18,7 @@ export function Footer() {
             <li><Link href="/temoignages/soumettre">Partager un témoignage</Link></li>
             <li><Link href="/comprendre">Comprendre la Bible</Link></li>
             <li><Link href="/priere">Sujets de prière</Link></li>
+            <li><Link href="/radio">Radio MSA</Link></li>
             <li><Link href="/ecouter">Écouter les prédications</Link></li>
             <li><Link href="/dons">Faire un don</Link></li>
           </ul>

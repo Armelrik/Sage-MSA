@@ -50,7 +50,7 @@ export default function HomeScreen() {
           </Card>
 
           <View style={st.quick}>
-            {([["hand-left-outline", "Prière", "/priere"], ["headset-outline", "Écouter", "/videos?audio=1"], ["heart-outline", "Faire un don", "/dons"]] as const).map(([i, l, h]) => (
+            {([["hand-left-outline", "Prière", "/priere"], ["radio-outline", "Radio", "/radio"], ["headset-outline", "Écouter", "/videos?audio=1"], ["heart-outline", "Faire un don", "/dons"]] as const).map(([i, l, h]) => (
               <Card key={l} onPress={() => router.push(h as never)} label={l} style={st.quickItem}>
                 <Ionicons name={i} size={22} color={l === "Faire un don" ? C.gold : C.blue} />
                 <Text style={st.quickText}>{l}</Text>

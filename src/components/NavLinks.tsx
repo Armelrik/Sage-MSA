@@ -9,6 +9,7 @@ const LINKS = [
   { href: "/bible", label: "Bible" },
   { href: "/meditation", label: "Méditation" },
   { href: "/priere", label: "Prière" },
+  { href: "/radio", label: "Radio" },
   { href: "/news", label: "News" },
   { href: "/bdm", label: "BDM" },
   { href: "/bibliotheque", label: "Sophos" },

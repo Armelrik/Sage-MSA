@@ -16,6 +16,7 @@ const LINKS: { icon: keyof typeof Ionicons.glyphMap; label: string; href: Href }
   { icon: "school-outline", label: "Comprendre la Bible", href: "/comprendre" },
   { icon: "hand-left-outline", label: "Sujets de prière", href: "/priere" },
   { icon: "calendar-outline", label: "Programmes", href: "/programmes" },
+  { icon: "radio-outline", label: "Radio MSA", href: "/radio" },
   { icon: "headset-outline", label: "Écouter les prédications", href: "/videos?audio=1" },
   { icon: "heart-outline", label: "Faire un don", href: "/dons" },
   { icon: "library-outline", label: "Bibliothèque Sophos", href: "/sophos" },

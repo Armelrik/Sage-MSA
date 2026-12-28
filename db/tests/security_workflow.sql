@@ -337,6 +337,33 @@ select set_config('app.user_id', '', true);
 select pg_temp.check((select count(*) from teaching_entries where key in ('Exod', 'Gen')) = 1, 'publiée visible, retirée invisible');
 select set_config('app.user_id', (select membre::text from ids), true);
 
+-- Webradio : grille programmée par le responsable média ou le comité --------------------
+select set_config('app.user_id', (select media::text from ids), true);
+insert into radio_tracks (id, title, audio_url, duration_seconds) values ('00000000-0000-4000-8000-00000000e001', 'Piste test', 'https://exemple.org/a.mp3', 600);
+select pg_temp.expect_error($$insert into radio_tracks (title, audio_url, duration_seconds) values ('x', 'http://exemple.org/a.mp3', 60)$$, 'radio : fichier en https uniquement');
+select pg_temp.expect_error($$insert into radio_tracks (title, audio_url, duration_seconds) values ('x', 'javascript:alert(1)', 60)$$, 'radio : aucun lien piégé');
+select set_config('app.user_id', '', true);
+select pg_temp.check((select count(*) from radio_tracks) = 0, 'radio hors antenne : la grille n''est pas publique');
+select set_config('app.user_id', (select media::text from ids), true);
+update radio_settings set on_air = true;
+select set_config('app.user_id', '', true);
+select pg_temp.check((select count(*) from radio_tracks) = 1 and (select on_air from radio_settings), 'radio à l''antenne : le public voit la grille');
+update radio_settings set on_air = false;
+select pg_temp.check((select on_air from radio_settings), 'un visiteur ne coupe pas l''antenne');
+select set_config('app.user_id', (select membre::text from ids), true);
+select pg_temp.expect_error($$insert into radio_tracks (title, audio_url, duration_seconds) values ('x', 'https://exemple.org/b.mp3', 60)$$, 'un membre ne programme pas la radio');
+update radio_settings set on_air = false;
+select pg_temp.check((select on_air from radio_settings), 'ni ne coupe l''antenne');
+select set_config('app.user_id', (select redac::text from ids), true);
+delete from radio_tracks;
+select set_config('app.user_id', '', true);
+select pg_temp.check((select count(*) from radio_tracks) = 1, 'l''équipe éditoriale ne touche pas à la radio');
+select set_config('app.user_id', (select comite::text from ids), true);
+update radio_settings set on_air = false;
+delete from radio_tracks where id = '00000000-0000-4000-8000-00000000e001';
+select pg_temp.check((select count(*) from radio_tracks) = 0 and not (select on_air from radio_settings), 'le comité programme et coupe l''antenne');
+select set_config('app.user_id', (select membre::text from ids), true);
+
 -- Mise en production : tentatives de connexion et suppression de compte ------------
 select set_config('app.user_id', '', true);
 select pg_temp.expect_error($$select count(*) from auth_failures$$, 'les traces de connexion ne sont pas lisibles');

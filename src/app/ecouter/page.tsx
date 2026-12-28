@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Headphones } from "lucide-react";
+import { Headphones, Radio } from "lucide-react";
 import { getClips, getSpeakers } from "@/lib/data";
 import { ListenButton } from "@/components/AudioPlayer";
 import { CLIP_KIND_LABELS } from "@/lib/labels";
@@ -16,7 +16,12 @@ export default async function ListenPage() {
     <div className="container-page py-8">
       <p className="flex items-center gap-2 text-sm font-semibold uppercase tracking-widest text-msa-violet"><Headphones className="h-4 w-4" /> Audio</p>
       <h1 className="section-title mt-1">Écouter les prédications</h1>
-      <p className="mt-2 max-w-2xl text-slate-600">En voiture, en marchant, écran éteint : la lecture continue pendant que vous naviguez sur le site. Dans l&apos;application, elle continue aussi téléphone verrouillé.</p>
+      <Link href="/radio" className="card mt-5 flex items-center gap-4 p-4 hover:shadow-md">
+        <span className="rounded-full bg-red-600 p-2.5 text-white"><Radio className="h-5 w-5" /></span>
+        <span className="flex-1"><b className="text-msa-deep">Radio MSA</b><span className="block text-sm text-slate-600">Prédications, louange et enseignements en continu.</span></span>
+        <span className="text-sm font-semibold text-msa-blue">Écouter →</span>
+      </Link>
+      <p className="mt-4 max-w-2xl text-slate-600">En voiture, en marchant, écran éteint : la lecture continue pendant que vous naviguez sur le site. Dans l&apos;application, elle continue aussi téléphone verrouillé.</p>
       {audio.length === 0 ? <p className="card mt-8 p-8 text-center text-slate-500">Les prédications audio arrivent bientôt.</p> : (
         <ul className="mt-8 grid gap-4 md:grid-cols-2">{audio.map((c) => {
           const speaker = speakers.find((s) => s.id === c.speakerId)?.name ?? "MSA";

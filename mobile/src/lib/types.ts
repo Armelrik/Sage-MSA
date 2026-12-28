@@ -119,3 +119,11 @@ export type GroupDetail = {
   books: (UBookRef & { subtitle: string })[];
   sections: { key: string; title: string; body: Rich }[];
 };
+
+// Webradio
+export type RadioItem = { id: string; title: string; artist: string; kind: string; src: string; duration: number; clipId: string | null };
+export type RadioState = {
+  name: string; tagline: string; onAir: boolean; serverTime: number;
+  now: (RadioItem & { offset: number; startsAt: number; endsAt: number }) | null;
+  next: (RadioItem & { startsAt: number })[];
+};

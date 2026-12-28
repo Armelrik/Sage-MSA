@@ -23,6 +23,7 @@ export default async function AdminPage() {
     { href: "/admin/programmes", title: "Programmes", desc: "Créer et modifier les cultes, conventions et veillées.", perm: "events.manage" },
     { href: "/admin/eglises", title: "Églises et intervenants", desc: "Gérer le référentiel du réseau.", perm: "events.manage" },
     { href: "/admin/bibliotheque", title: "Bibliothèque Sophos", desc: "Les livres du Pasteur Jacques Amessan : couverture, présentation, lecture, achat.", perm: "library.manage" },
+    { href: "/admin/radio", title: "Webradio", desc: "Grille de diffusion en continu : prédications, louange, enseignements ; antenne ouverte ou fermée.", perm: "radio.manage" },
     { href: "/admin/comprendre", title: "Comprendre la Bible", desc: "Fiches des 66 livres, groupes, parcours par principes : rédaction et validation par le comité.", perm: "teaching.write" },
     { href: "/admin/bdm", title: "BDM Magazine", desc: "Publier les éditions (couverture, PDF ou lien).", perm: "magazine.manage" },
     { href: "/admin/priere", title: "Sujets de prière", desc: "Sujets signalés par les membres : rétablir ou masquer.", perm: "prayer.moderate" },

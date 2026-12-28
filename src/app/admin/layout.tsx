@@ -14,6 +14,7 @@ const LINKS: { href: string; label: string; perm: Permission }[] = [
   { href: "/admin/bdm", label: "BDM Magazine", perm: "magazine.manage" },
   { href: "/admin/bibliotheque", label: "Sophos", perm: "library.manage" },
   { href: "/admin/comprendre", label: "Comprendre la Bible", perm: "teaching.write" },
+  { href: "/admin/radio", label: "Webradio", perm: "radio.manage" },
   { href: "/admin/priere", label: "Prière", perm: "prayer.moderate" },
   { href: "/admin/dons", label: "Dons", perm: "platform.configure" },
   { href: "/admin/utilisateurs", label: "Comptes", perm: "users.manage" },

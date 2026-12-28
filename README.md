@@ -23,7 +23,7 @@ Sans `DATABASE_URL`, le site tourne sur des **données de démonstration** (affi
 
 - `db/migrations/0001_schema.sql` — modèle de données complet (UUID, `created_at`/`updated_at`, référentiel biblique canonique indépendant des traductions).
 - `db/migrations/0002_security_workflow.sql` — rôles et permissions, **RLS** (rôle `sage_app` + `app.user_id`), machine à états des témoignages appliquée en base et historisée, notifications déclenchées par les événements métier sans doublons, protection des justificatifs médicaux.
-- `db/tests/security_workflow.sql` — 106 contrôles (bibliothèque, gouvernance, confidentialité, notifications, fichiers, comptes, appareils mobiles).
+- `db/tests/security_workflow.sql` — 115 contrôles (bibliothèque, gouvernance, confidentialité, notifications, fichiers, comptes, appareils mobiles).
 
 ```bash
 cp .env.example .env.local     # renseigner DATABASE_URL (Neon) et AUTH_SECRET
@@ -96,6 +96,17 @@ en plus du Web Push du site.
 npm test                                         # logique métier (références, répétition espacée, vidéo, gouvernance)
 psql "$DATABASE_URL_TEST" -f db/tests/security_workflow.sql   # RLS et workflow, sur une base de test
 ```
+
+## Webradio
+
+`/radio` (site) et l'écran Radio de l'application : une grille de pistes audio (prédications, louange,
+enseignements, prières…) diffusée en boucle. Tout le monde entend la même piste à la même seconde : la position
+est calculée à partir de l'heure de début de la grille (`src/lib/radio.ts`), sans serveur de streaming. L'écoute
+continue pendant la navigation et écran verrouillé ; la piste suivante s'enchaîne seule.
+
+Administration → Webradio (`radio.manage` : responsable média, comité) : ouvrir/couper l'antenne, ajouter une
+piste (lien https direct vers un MP3/M4A ; la durée est lue dans le fichier), réordonner, désactiver.
+Modifier la grille ne coupe pas la piste en cours. API : `GET /api/v1/radio` (migration 0012).
 
 ## Comprendre la Bible
 
