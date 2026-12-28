@@ -102,7 +102,7 @@ export const THROTTLE_MESSAGE = "Trop de tentatives de connexion. Réessayez dan
  * Vérifie l'e-mail et le mot de passe. Après 8 échecs en 15 minutes pour un même
  * e-mail (ou 40 depuis une même adresse IP), les tentatives sont refusées.
  */
-export async function verifyCredentials(email: string, password: string): Promise<Session | null | typeof THROTTLED> {
+export async function verifyCredentials(email: string, password: string, via: "site" | "application" = "site"): Promise<Session | null | typeof THROTTLED> {
   if (!hasDatabase()) return null;
   const ip = await clientIp();
   return withUser(null, async (db) => {
@@ -116,6 +116,7 @@ export async function verifyCredentials(email: string, password: string): Promis
       return null;
     }
     await db.query("select auth_clear_failures($1)", [email]);
+    await db.query("select record_login($1, $2)", [user.id, via]);
     return loadSession(db, user.id);
   });
 }
@@ -143,6 +144,7 @@ export async function registerUser(input: { email: string; password: string; nam
   const hash = await hashPassword(input.password);
   return withUser(null, async (db) => {
     const { rows } = await db.query("select auth_register($1, $2, $3, $4) as id", [input.email, hash, input.name, input.churchId]);
+    await db.query("select record_login($1, 'inscription')", [rows[0].id]);
     return loadSession(db, rows[0].id as string, input.name);
   });
 }

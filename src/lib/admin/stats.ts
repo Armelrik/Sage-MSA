@@ -33,3 +33,17 @@ export async function getStats(session: Session, days: number): Promise<Stats> {
     return s;
   });
 }
+
+type Row = { name: string; n: number };
+export type ConnectionStats = {
+  days: number;
+  visits: { pages: number; visitors: number; today: number; daily: { day: string; visitors: number; pages: number }[]; top_pages: Row[]; devices: Row[]; sources: Row[] };
+  logins: {
+    total: number; members: number; registrations: number; failed_24h: number; via: Row[]; daily: { day: string; n: number }[];
+    recent: { id: string; name: string; email: string; via: string; at: string; count: number }[] | null;
+  };
+};
+
+export async function getConnectionStats(session: Session, days: number): Promise<ConnectionStats> {
+  return withUser(session.userId, async (c) => (await c.query("select connection_stats($1) s", [days])).rows[0].s as ConnectionStats);
+}

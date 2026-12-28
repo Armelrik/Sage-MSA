@@ -391,6 +391,23 @@ update testimonies set featured_at = now() where id = (select id from testimonie
 select pg_temp.check((select count(*) from testimonies where featured_at is not null and status <> 'publie') = 0, 'un témoignage non publié ne peut pas être à la une');
 select set_config('app.user_id', (select membre::text from ids), true);
 
+-- Statistiques de connexion ------------------------------------------------------------
+select set_config('app.user_id', '', true);
+select record_visit('0123456789abcdef', '/temoignages', 'mobile', 'Google');
+select record_visit('0123456789abcdef', '/bible', 'mobile', 'Google');
+select pg_temp.expect_error($$select count(*) from site_visits$$, 'les visites brutes ne sont pas lisibles');
+select pg_temp.expect_error($$select record_visit('pas-un-id', '/', 'mobile', '')$$, 'un identifiant de visiteur mal formé est refusé');
+select pg_temp.expect_error($$select connection_stats(30)$$, 'un visiteur ne lit pas les statistiques de connexion');
+select record_login((select membre from ids), 'application');
+select pg_temp.expect_error($$select count(*) from login_events$$, 'les connexions brutes ne sont pas lisibles');
+select set_config('app.user_id', (select comite::text from ids), true);
+select pg_temp.check((connection_stats(30)->'visits'->>'visitors')::int = 1 and (connection_stats(30)->'visits'->>'pages')::int = 2, 'le comité voit 1 visiteur et 2 pages vues');
+select pg_temp.check(connection_stats(30)->'logins'->'recent' = 'null'::jsonb, 'le comité ne voit pas la liste nominative des connexions');
+select set_config('app.user_id', (select tech::text from ids), true);
+select pg_temp.check(jsonb_array_length(connection_stats(30)->'logins'->'recent') = 1, 'le gestionnaire des comptes voit les dernières connexions');
+select set_config('app.user_id', (select membre::text from ids), true);
+select pg_temp.expect_error($$select connection_stats(30)$$, 'un membre ne lit pas les statistiques de connexion');
+
 -- Mise en production : tentatives de connexion et suppression de compte ------------
 select set_config('app.user_id', '', true);
 select pg_temp.expect_error($$select count(*) from auth_failures$$, 'les traces de connexion ne sont pas lisibles');

@@ -5,46 +5,12 @@ import { hasDatabase } from "@/lib/db";
 import { STATUS_LABELS } from "@/lib/permissions";
 import type { TestimonyStatus } from "@/lib/types";
 import { NotAllowed } from "@/components/admin/NotAllowed";
+import { Bars, nf, PeriodNav, PERIODS, Tile } from "@/components/admin/StatsUI";
 
 export const metadata = { title: "Statistiques — Administration", robots: { index: false } };
 
-const PERIODS = [7, 30, 90, 365];
 const ENTITY_LABELS: Record<string, string> = { testimony: "Témoignage", clip: "Vidéo", news: "News", event: "Programme", church: "Église", speaker: "Intervenant" };
-const nf = (n: number | null | undefined) => (n ?? 0).toLocaleString("fr-FR");
 const MONTHS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
-
-function Tile({ label, value, sub }: { label: string; value: string; sub?: string }) {
-  return (
-    <div className="card p-4">
-      <p className="text-sm text-slate-500">{label}</p>
-      <p className="mt-1 text-2xl font-bold tabular-nums text-msa-ink">{value}</p>
-      {sub && <p className="text-xs text-slate-500">{sub}</p>}
-    </div>
-  );
-}
-
-/** Barres horizontales à une seule série : la valeur est écrite à côté de chaque barre. */
-function Bars({ title, rows, empty }: { title: string; rows: { label: string; n: number; href?: string }[]; empty: string }) {
-  const max = Math.max(1, ...rows.map((r) => r.n));
-  return (
-    <section className="card p-5">
-      <h3 className="font-semibold text-msa-deep">{title}</h3>
-      {rows.length === 0 ? <p className="mt-3 text-sm text-slate-500">{empty}</p> : (
-        <ul className="mt-3 space-y-2.5">
-          {rows.map((r) => (
-            <li key={r.label} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 text-sm" title={`${r.label} : ${nf(r.n)}`}>
-              <span className="truncate text-slate-700">{r.href ? <Link href={r.href} className="hover:underline">{r.label}</Link> : r.label}</span>
-              <span className="tabular-nums text-slate-700">{nf(r.n)}</span>
-              <span className="col-span-2 mt-1 block h-2 rounded-full bg-slate-100">
-                <span className="block h-2 rounded-full bg-msa-sky" style={{ width: `${Math.max(2, (r.n / max) * 100)}%` }} />
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
-  );
-}
 
 /** Témoignages soumis et publiés par mois : barres groupées, légende et valeurs visibles. */
 function Monthly({ data }: { data: { month: string; submitted: number; published: number }[] }) {
@@ -98,12 +64,10 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
     <div className="container-page space-y-6 py-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="font-display text-xl font-bold text-msa-ink">Statistiques</h2>
-        <nav aria-label="Période" className="flex gap-1 rounded-full bg-white p-1 text-sm ring-1 ring-slate-200">
-          {PERIODS.map((p) => (
-            <Link key={p} href={`/admin/statistiques?jours=${p}`} aria-current={p === days ? "page" : undefined}
-              className={`rounded-full px-3 py-1 ${p === days ? "bg-msa-blue text-white" : "text-slate-600 hover:bg-msa-mist"}`}>{p === 365 ? "1 an" : `${p} j`}</Link>
-          ))}
-        </nav>
+        <div className="flex flex-wrap items-center gap-3">
+          <Link href={`/admin/connexions?jours=${days}`} className="text-sm font-semibold text-msa-sky hover:underline">Connexions et fréquentation →</Link>
+          <PeriodNav base="/admin/statistiques" days={days} />
+        </div>
       </div>
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">

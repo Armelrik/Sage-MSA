@@ -12,6 +12,7 @@ import { ReadsProvider } from "@/lib/reads";
 import { configureNotifications } from "@/lib/push";
 import { appRoute } from "@/lib/format";
 import { api } from "@/lib/api";
+import { useVisitTracking } from "@/lib/visits";
 import { syncEventReminders } from "@/lib/reminders";
 import type { EventCard } from "@/lib/types";
 import { C } from "@/lib/theme";
@@ -48,6 +49,7 @@ function useReminderSync() {
 }
 
 function Root() {
+  useVisitTracking();
   const { ready } = useAuth();
   useNotificationRouting();
   useReminderSync();

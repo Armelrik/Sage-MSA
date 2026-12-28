@@ -9,7 +9,7 @@ export async function POST(req: Request) {
   if (!hasDatabase()) return fail("Service indisponible.", 503);
   const parsed = body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return fail("E-mail ou mot de passe manquant.");
-  const session = await verifyCredentials(parsed.data.email, parsed.data.password);
+  const session = await verifyCredentials(parsed.data.email, parsed.data.password, "application");
   if (session === THROTTLED) return fail(THROTTLE_MESSAGE, 429);
   if (!session) return fail("E-mail ou mot de passe incorrect.", 401);
   return ok({ token: await signSession(session), user: { id: session.userId, name: session.name, roles: session.roles } });

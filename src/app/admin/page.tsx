@@ -30,6 +30,7 @@ export default async function AdminPage() {
     { href: "/admin/dons", title: "Dons et offrandes", desc: "Lien vers la plateforme de dons de la MSA et autres moyens de donner.", perm: "platform.configure" },
     { href: "/admin/utilisateurs", title: "Comptes et rôles", desc: "Attribuer les rôles, suspendre un compte, réinitialiser un mot de passe.", perm: "users.manage" },
     { href: "/admin/statistiques", title: "Statistiques", desc: "Témoignages, audience, communauté, notifications.", perm: "dashboard.view" },
+    { href: "/admin/connexions", title: "Connexions et fréquentation", desc: "Visiteurs par jour, pages vues, appareils, provenance, connexions aux comptes.", perm: "dashboard.view" },
   ] as const;
   return (
     <div className="container-page py-8">

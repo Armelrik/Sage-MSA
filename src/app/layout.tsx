@@ -1,3 +1,4 @@
+import { VisitTracker } from "@/components/VisitTracker";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Header } from "@/components/Header";
@@ -33,6 +34,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <MobileTabBar />
         </AudioProvider>
         <PersonalSync userId={syncUser} />
+        <VisitTracker />
       </body>
     </html>
   );

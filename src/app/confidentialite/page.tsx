@@ -45,7 +45,7 @@ export default function PrivacyPage() {
       <p>Le témoignage d&apos;un mineur ou l&apos;image d&apos;un mineur nécessite l&apos;autorisation de son représentant légal.</p>
 
       <h2 className="text-lg font-semibold">Mesure d&apos;audience et sécurité</h2>
-      <p>Les consultations et partages sont comptés de façon anonyme et agrégée (sans adresse IP ni compte), sans pistage publicitaire. Les tentatives de connexion répétées sont temporairement bloquées pour protéger les comptes.</p>
+      <p>Les consultations et partages sont comptés de façon anonyme et agrégée (sans adresse IP ni compte), sans pistage publicitaire. Pour mesurer la fréquentation, votre navigateur ou l&apos;application tire chaque jour un identifiant au hasard : il permet de compter les visiteurs de la journée, ne contient aucune information sur vous et n&apos;est jamais relié à votre compte ; ces données sont conservées 13 mois. Lorsque vous vous connectez à votre compte, la date et le canal (site ou application) sont enregistrés, visibles uniquement des gestionnaires des comptes et conservés 13 mois. Les tentatives de connexion répétées sont temporairement bloquées pour protéger les comptes.</p>
     </article>
   );
 }

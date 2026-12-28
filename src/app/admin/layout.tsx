@@ -5,6 +5,7 @@ import { AdminNav } from "@/components/admin/AdminNav";
 const LINKS: { href: string; label: string; perm: Permission }[] = [
   { href: "/admin", label: "Tableau de bord", perm: "dashboard.view" },
   { href: "/admin/statistiques", label: "Statistiques", perm: "dashboard.view" },
+  { href: "/admin/connexions", label: "Connexions", perm: "dashboard.view" },
   { href: "/admin/temoignages", label: "Témoignages", perm: "testimony.review" },
   { href: "/admin/extraits", label: "Vidéos", perm: "media.manage" },
   { href: "/admin/programmes", label: "Programmes", perm: "events.manage" },
