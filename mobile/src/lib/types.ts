@@ -121,7 +121,8 @@ export type GroupDetail = {
 };
 
 // Webradio
-export type RadioItem = { id: string; title: string; artist: string; kind: string; src: string; duration: number; clipId: string | null };
+export type RadioItem = { id: string; title: string; artist: string; kind: string; src: string; duration: number; clipId: string | null;
+  theme: string | null; series: string | null; part: number | null; summary: string | null };
 export type RadioState = {
   name: string; tagline: string; onAir: boolean; serverTime: number;
   now: (RadioItem & { offset: number; startsAt: number; endsAt: number }) | null;

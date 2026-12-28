@@ -1,5 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // ffmpeg (extraits audio analysés par Groq) : binaire embarqué dans la fonction de l'administration radio.
+  serverExternalPackages: ["ffmpeg-static"],
+  outputFileTracingIncludes: { "/admin/radio": ["./node_modules/ffmpeg-static/ffmpeg"], "/admin/radio/[id]": ["./node_modules/ffmpeg-static/ffmpeg"] },
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "i.ytimg.com" },

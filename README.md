@@ -23,7 +23,7 @@ Sans `DATABASE_URL`, le site tourne sur des **données de démonstration** (affi
 
 - `db/migrations/0001_schema.sql` — modèle de données complet (UUID, `created_at`/`updated_at`, référentiel biblique canonique indépendant des traductions).
 - `db/migrations/0002_security_workflow.sql` — rôles et permissions, **RLS** (rôle `sage_app` + `app.user_id`), machine à états des témoignages appliquée en base et historisée, notifications déclenchées par les événements métier sans doublons, protection des justificatifs médicaux.
-- `db/tests/security_workflow.sql` — 115 contrôles (bibliothèque, gouvernance, confidentialité, notifications, fichiers, comptes, appareils mobiles).
+- `db/tests/security_workflow.sql` — 120 contrôles (bibliothèque, gouvernance, confidentialité, notifications, fichiers, comptes, appareils mobiles).
 
 ```bash
 cp .env.example .env.local     # renseigner DATABASE_URL (Neon) et AUTH_SECRET
@@ -107,6 +107,15 @@ continue pendant la navigation et écran verrouillé ; la piste suivante s'encha
 Administration → Webradio (`radio.manage` : responsable média, comité) : ouvrir/couper l'antenne, ajouter une
 piste (lien https direct vers un MP3/M4A ; la durée est lue dans le fichier), réordonner, désactiver.
 Modifier la grille ne coupe pas la piste en cours. API : `GET /api/v1/radio` (migration 0012).
+
+**Récupération et programmation intelligente (Groq, migration 0013).** Dans Administration → Webradio :
+déposer des fichiers audio (stockés dans Neon en morceaux de 3 Mo, 300 Mo max, lus par plages de 2 Mo), ou
+récupérer ceux d'une source en ligne (élément archive.org, flux podcast RSS, page web listant des MP3, liens
+directs). Chaque piste est analysée : balises ID3, deux courts passages extraits par ffmpeg et transcrits par
+Whisper (`whisper-large-v3-turbo`), puis classement par `openai/gpt-oss-120b` (type, thème, série et épisode,
+résumé ; consigne de ne rien inventer). Programmation « par thème » ou « par série » : épisodes dans l'ordre,
+louange répartie entre les messages, piste en cours jamais coupée. Variable requise sur Vercel : `GROQ_API_KEY`
+(facultatif : `GROQ_MODEL`). Le compte Groq gratuit transcrit au plus 30 min d'audio par heure (~3 min par piste).
 
 ## Comprendre la Bible
 

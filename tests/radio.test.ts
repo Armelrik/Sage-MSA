@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { onAir, parseDuration, reanchor, upcoming } from "@/lib/radio";
+import { onAir, parseDuration, reanchor, smartOrder, upcoming } from "@/lib/radio";
 
 const T = [{ id: "a", duration: 100 }, { id: "b", duration: 50 }, { id: "c", duration: 30 }];
 const E = 1_000_000;
@@ -32,5 +32,34 @@ describe("Webradio", () => {
     expect(parseDuration("45:00")).toBe(2700);
     expect(parseDuration("90")).toBe(90);
     expect(parseDuration("1h")).toBeNull();
+  });
+});
+
+describe("Programmation automatique", () => {
+  const t = (id: string, kind: string, theme: string | null, series: string | null = null, part: number | null = null, active = true) =>
+    ({ id, title: id, kind: kind as never, theme, series, part, active });
+  const tracks = [
+    t("s2", "predication", "Foi", "La foi qui déplace", 2), t("m1", "louange", "Adoration"), t("x", "enseignement", "Prière"),
+    t("s1", "predication", "Foi", "la foi qui déplace", 1), t("y", "predication", "Foi"), t("m2", "louange", "Prière"),
+    t("a", "annonce", null), t("off", "predication", "Foi", null, null, false), t("s3", "predication", "Foi", "La foi qui déplace", 3),
+  ];
+  it("garde chaque piste une fois, épisodes dans l'ordre, inactives à la fin", () => {
+    for (const mode of ["theme", "serie"] as const) {
+      const o = smartOrder(tracks, mode).map((x) => x.id);
+      expect(new Set(o).size).toBe(tracks.length);
+      expect(o.indexOf("s1")).toBeLessThan(o.indexOf("s2"));
+      expect(o.indexOf("s2")).toBeLessThan(o.indexOf("s3"));
+      expect(o.at(-1)).toBe("off");
+    }
+  });
+  it("intercale la louange entre les messages", () => {
+    const o = smartOrder(tracks, "theme");
+    for (let i = 1; i < o.length; i++) expect(o[i].kind === "louange" && o[i - 1].kind === "louange").toBe(false);
+    expect(o[0].kind).not.toBe("louange");
+  });
+  it("par thème, la Foi passe avant la Prière ; par série, la série d'abord", () => {
+    const th = smartOrder(tracks, "theme").filter((x) => x.kind !== "louange" && x.kind !== "annonce" && x.active).map((x) => x.id);
+    expect(th.indexOf("x")).toBe(th.length - 1);
+    expect(smartOrder(tracks, "serie")[0].id).toBe("s1");
   });
 });

@@ -40,9 +40,11 @@ export default function RadioScreen() {
         {r.tagline ? <Text style={st.tagline}>{r.tagline}</Text> : null}
         {cur ? (
           <View style={st.now}>
-            <Text style={st.kind}>{KINDS[cur.kind] ?? "En ce moment"}</Text>
+            <Text style={st.kind}>{[KINDS[cur.kind] ?? "En ce moment", cur.theme].filter(Boolean).join(" · ").toUpperCase()}</Text>
             <Text style={st.title}>{cur.title}</Text>
             {cur.artist ? <Text style={st.artist}>{cur.artist}</Text> : null}
+            {cur.series ? <Text style={[st.artist, { fontSize: 13 }]}>Série « {cur.series} »{cur.part ? ` · épisode ${cur.part}` : ""}</Text> : null}
+            {cur.summary ? <Text style={[st.artist, { marginTop: S.sm, lineHeight: 20 }]}>{cur.summary}</Text> : null}
             <View style={st.bar}><View style={[st.fill, { width: `${progress * 100}%` }]} /></View>
             <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
               <Text style={st.time}>{hm(cur.startsAt)}</Text><Text style={st.time}>{hm(cur.endsAt)}</Text>
@@ -64,7 +66,7 @@ export default function RadioScreen() {
                 <Text style={st.at}>{hm(n.startsAt)}</Text>
                 <View style={{ flex: 1 }}>
                   <Text numberOfLines={1} style={{ fontWeight: "700", color: C.deep }}>{n.title}</Text>
-                  <Text numberOfLines={1} style={ui.small}>{[KINDS[n.kind], n.artist, dur(n.duration)].filter(Boolean).join(" · ")}</Text>
+                  <Text numberOfLines={1} style={ui.small}>{[KINDS[n.kind], n.series && `${n.series}${n.part ? ` (${n.part})` : ""}`, n.artist, dur(n.duration)].filter(Boolean).join(" · ")}</Text>
                 </View>
                 <Ionicons name={n.kind === "louange" ? "musical-notes-outline" : "mic-outline"} size={18} color={C.muted} />
               </View>

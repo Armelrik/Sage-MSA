@@ -364,6 +364,23 @@ delete from radio_tracks where id = '00000000-0000-4000-8000-00000000e001';
 select pg_temp.check((select count(*) from radio_tracks) = 0 and not (select on_air from radio_settings), 'le comité programme et coupe l''antenne');
 select set_config('app.user_id', (select membre::text from ids), true);
 
+-- Longs fichiers audio (radio) : envoi réservé au programmateur, lecture une fois complet --
+select set_config('app.user_id', (select media::text from ids), true);
+insert into media_assets (id, kind, url, is_private, uploaded_by, mime, size_bytes, purpose, chunked, complete)
+values ('00000000-0000-4000-8000-00000000f0a1', 'audio', '/api/media/f0a1', false, (select media from ids), 'audio/mpeg', 30000000, 'public', true, false);
+insert into media_chunks (media_id, n, data) values ('00000000-0000-4000-8000-00000000f0a1', 0, '\x494433');
+select set_config('app.user_id', '', true);
+select pg_temp.check((select count(*) from media_chunks where media_id = '00000000-0000-4000-8000-00000000f0a1') = 0, 'audio en cours d''envoi : illisible par le public');
+select set_config('app.user_id', (select membre::text from ids), true);
+select pg_temp.expect_error($$insert into media_chunks (media_id, n, data) values ('00000000-0000-4000-8000-00000000f0a1', 1, '\x00')$$, 'un membre n''ajoute rien au fichier d''un autre');
+select pg_temp.expect_error($$insert into media_assets (kind, url, is_private, uploaded_by, size_bytes, purpose) values ('image', '/x', false, (select membre from ids), 30000000, 'public')$$, 'une image reste limitée à 5 Mo');
+select set_config('app.user_id', (select media::text from ids), true);
+update media_assets set complete = true where id = '00000000-0000-4000-8000-00000000f0a1';
+select pg_temp.expect_error($$insert into media_chunks (media_id, n, data) values ('00000000-0000-4000-8000-00000000f0a1', 1, '\x00')$$, 'un fichier terminé n''est plus modifiable');
+select set_config('app.user_id', '', true);
+select pg_temp.check((select count(*) from media_chunks where media_id = '00000000-0000-4000-8000-00000000f0a1') = 1, 'fichier complet : lisible par tous');
+select set_config('app.user_id', (select membre::text from ids), true);
+
 -- Mise en production : tentatives de connexion et suppression de compte ------------
 select set_config('app.user_id', '', true);
 select pg_temp.expect_error($$select count(*) from auth_failures$$, 'les traces de connexion ne sont pas lisibles');

@@ -31,3 +31,25 @@ export async function uploadFile(file: File, purpose: "public" | "testimony", op
   if (!res.ok) throw new Error(json.error ?? "Envoi impossible.");
   return json as Uploaded;
 }
+
+/** Long fichier audio (radio) : envoyé en morceaux de 3 Mo, avec la progression (0 à 1). */
+export async function uploadAudio(file: File, onProgress?: (p: number) => void): Promise<{ id: string; url: string }> {
+  const call = async (url: string, init: RequestInit) => {
+    for (let attempt = 0; ; attempt++) {
+      const res = await fetch(url, init).catch(() => null);
+      const json = res ? await res.json().catch(() => ({})) : {};
+      if (res?.ok) return json;
+      if (attempt >= 2 || (res && res.status < 500)) throw new Error(json.error ?? "Envoi impossible. Vérifiez votre connexion.");
+      await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
+    }
+  };
+  const { id, chunk } = await call("/api/upload/audio?step=start", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: file.name, size: file.size }),
+  }) as { id: string; chunk: number };
+  const parts = Math.ceil(file.size / chunk);
+  for (let n = 0; n < parts; n++) {
+    await call(`/api/upload/audio?id=${id}&n=${n}`, { method: "PUT", headers: { "Content-Type": "application/octet-stream" }, body: file.slice(n * chunk, (n + 1) * chunk) });
+    onProgress?.((n + 1) / parts);
+  }
+  return call(`/api/upload/audio?step=finish&id=${id}`, { method: "POST" });
+}

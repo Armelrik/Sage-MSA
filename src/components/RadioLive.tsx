@@ -52,9 +52,11 @@ export function RadioLive({ initial }: { initial: RadioNow | null }) {
 
           {cur ? (
             <div className="mx-auto mt-8 max-w-xl rounded-2xl bg-white/10 p-6 text-left ring-1 ring-white/15 backdrop-blur">
-              <p className="text-xs font-semibold uppercase tracking-wide text-msa-gold">{RADIO_KINDS[cur.kind as RadioKind] ?? "En ce moment"}</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-msa-gold">{[RADIO_KINDS[cur.kind as RadioKind] ?? "En ce moment", cur.theme].filter(Boolean).join(" · ")}</p>
               <p className="mt-1 text-xl font-bold">{cur.title}</p>
               {cur.artist ? <p className="text-white/80">{cur.artist}</p> : null}
+              {cur.series ? <p className="mt-1 text-sm text-white/70">Série « {cur.series} »{cur.part ? ` · épisode ${cur.part}` : ""}</p> : null}
+              {cur.summary ? <p className="mt-2 text-sm leading-6 text-white/85">{cur.summary}</p> : null}
               <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-white/20"><div className="h-full bg-msa-gold transition-all" style={{ width: `${progress * 100}%` }} /></div>
               <div className="mt-1 flex justify-between text-xs text-white/70"><span>{hm(cur.startsAt)}</span><span>{hm(cur.endsAt)}</span></div>
               <button onClick={() => (track?.live ? toggle() : void playRadio())} className="btn btn-gold mt-5 w-full py-3 text-base">
@@ -80,7 +82,7 @@ export function RadioLive({ initial }: { initial: RadioNow | null }) {
                 <span className="w-12 shrink-0 font-mono text-sm font-semibold text-msa-blue">{hm(n.startsAt)}</span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium text-msa-deep">{n.title}</p>
-                  <p className="truncate text-xs text-slate-500">{[RADIO_KINDS[n.kind as RadioKind], n.artist].filter(Boolean).join(" · ")}</p>
+                  <p className="truncate text-xs text-slate-500">{[RADIO_KINDS[n.kind as RadioKind], n.artist, n.series && `${n.series}${n.part ? ` (${n.part})` : ""}`].filter(Boolean).join(" · ")}</p>
                 </div>
                 <span className="text-xs text-slate-400">{fmtDuration(n.duration)}</span>
               </li>

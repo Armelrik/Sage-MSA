@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { parseDuration, RADIO_KINDS, toClock } from "@/lib/radio";
+import { parseDuration, RADIO_KINDS, RADIO_THEMES, toClock } from "@/lib/radio";
 
 type Clip = { id: string; title: string; audioUrl: string };
 
@@ -9,7 +9,8 @@ type Clip = { id: string; title: string; audioUrl: string };
  * lui-même (le navigateur charge ses métadonnées) ; on peut la corriger.
  */
 export function RadioTrackFields({ track, clips }: {
-  track?: { id: string; title: string; artist: string; kind: string; src: string; duration: number; clipId: string | null };
+  track?: { id: string; title: string; artist: string; kind: string; src: string; duration: number; clipId: string | null;
+    theme: string | null; series: string | null; part: number | null; summary: string | null };
   clips: Clip[];
 }) {
   const [title, setTitle] = useState(track?.title ?? "");
@@ -66,6 +67,27 @@ export function RadioTrackFields({ track, clips }: {
           </select>
         </label>
       </div>
+      <div className="grid gap-4 sm:grid-cols-[1fr_1.4fr_6rem]">
+        <label className="block">
+          <span className="label">Thème</span>
+          <select className="input" name="theme" defaultValue={track?.theme ?? ""}>
+            <option value="">—</option>
+            {RADIO_THEMES.map((t) => <option key={t} value={t}>{t}</option>)}
+          </select>
+        </label>
+        <label className="block">
+          <span className="label">Série (facultatif)</span>
+          <input className="input" name="series" defaultValue={track?.series ?? ""} maxLength={120} placeholder="La foi qui déplace les montagnes" />
+        </label>
+        <label className="block">
+          <span className="label">Épisode</span>
+          <input className="input" name="part" type="number" min={1} max={999} defaultValue={track?.part ?? ""} />
+        </label>
+      </div>
+      <label className="block">
+        <span className="label">Présentation aux auditeurs (facultatif)</span>
+        <textarea className="input" name="summary" rows={2} maxLength={600} defaultValue={track?.summary ?? ""} />
+      </label>
       <label className="block">
         <span className="label">Fichier audio (lien https) *</span>
         <input className="input" name="audioUrl" type="url" value={url} required placeholder="https://…/predication.mp3"

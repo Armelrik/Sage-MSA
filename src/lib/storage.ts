@@ -88,3 +88,80 @@ export async function publicTestimonyPhotos(testimonyId: string) {
     `select m.url, tm.caption from testimony_media tm join media_assets m on m.id = tm.media_id
      where tm.testimony_id = $1 and m.kind = 'image' and not m.is_private order by tm.created_at`, [testimonyId])).rows as { url: string; caption: string | null }[]);
 }
+
+// ── Longs fichiers audio (radio) : découpés en morceaux de 3 Mo ─────────────
+
+export const AUDIO_CHUNK = 3 * 1024 * 1024;
+export const MAX_AUDIO_BYTES = 300 * 1024 * 1024;
+
+/** Type audio réel d'après le début du fichier. */
+export function sniffAudio(b: Uint8Array): string | null {
+  const s = (i: number, n: number) => String.fromCharCode(...b.slice(i, i + n));
+  if (s(0, 3) === "ID3" || (b[0] === 0xff && (b[1] & 0xe0) === 0xe0)) return "audio/mpeg";
+  if (s(4, 4) === "ftyp") return "audio/mp4";
+  if (s(0, 4) === "OggS") return "audio/ogg";
+  if (s(0, 4) === "RIFF" && s(8, 4) === "WAVE") return "audio/wav";
+  return null;
+}
+
+export async function startAudioUpload(session: Session, name: string, size: number) {
+  if (!can(session.roles, "radio.manage")) throw new UploadError("Envoi réservé aux programmateurs de la radio.", 403);
+  if (!(size > 0) || size > MAX_AUDIO_BYTES) throw new UploadError("Fichier trop volumineux (300 Mo maximum).", 413);
+  const clean = name.replace(/[^\p{L}\p{N}._ -]/gu, "_").slice(0, 120) || "audio";
+  return withUser(session.userId, async (c) => {
+    const { rows } = await c.query(
+      `with g as (select gen_random_uuid() id)
+       insert into media_assets (id, kind, url, storage_key, is_private, uploaded_by, mime, size_bytes, filename, purpose, chunked, complete)
+       select g.id, 'audio', '/api/media/' || g.id, 'neon-chunks', false, $1, 'application/octet-stream', $2, $3, 'public', true, false from g returning id`,
+      [session.userId, size, clean]);
+    return rows[0].id as string;
+  });
+}
+
+export async function putAudioChunk(session: Session, id: string, n: number, bytes: Uint8Array) {
+  if (!Number.isInteger(n) || n < 0 || n > 199 || !bytes.length || bytes.length > AUDIO_CHUNK) throw new UploadError("Morceau invalide.");
+  await withUser(session.userId, async (c) => {
+    if (n === 0) {
+      const mime = sniffAudio(bytes);
+      if (!mime) throw new UploadError("Format non accepté : MP3, M4A, OGG ou WAV.");
+      await c.query("update media_assets set mime = $2 where id = $1", [id, mime]);
+    }
+    await c.query("delete from media_chunks where media_id = $1 and n = $2", [id, n]);
+    await c.query("insert into media_chunks (media_id, n, data) values ($1, $2, $3)", [id, n, Buffer.from(bytes)]);
+  });
+}
+
+export async function finishAudioUpload(session: Session, id: string) {
+  return withUser(session.userId, async (c) => {
+    const { rows } = await c.query(
+      `select m.size_bytes, m.mime, count(k.n)::int parts, coalesce(sum(length(k.data)), 0)::bigint total
+       from media_assets m left join media_chunks k on k.media_id = m.id where m.id = $1 and m.chunked and not m.complete group by m.id`, [id]);
+    const r = rows[0] as { size_bytes: number; mime: string; parts: number; total: string } | undefined;
+    if (!r) throw new UploadError("Envoi introuvable.", 404);
+    if (Number(r.total) !== r.size_bytes || r.parts !== Math.ceil(r.size_bytes / AUDIO_CHUNK)) throw new UploadError("Envoi incomplet : recommencez.");
+    if (!r.mime.startsWith("audio/")) throw new UploadError("Format non accepté.");
+    await c.query("update media_assets set complete = true where id = $1", [id]);
+    return { id, url: `/api/media/${id}`, mime: r.mime, size: r.size_bytes };
+  });
+}
+
+/** Métadonnées d'un fichier découpé, avec la RLS du lecteur. */
+export async function chunkedInfo(userId: string | null, id: string) {
+  return withUser(userId, async (c) => (await c.query(
+    "select mime, size_bytes size, filename from media_assets where id = $1 and chunked and complete", [id])).rows[0] as
+    { mime: string; size: number; filename: string | null } | undefined);
+}
+
+/** Octets [start, end] d'un fichier découpé. */
+export async function readChunkedRange(userId: string | null, id: string, start: number, end: number) {
+  const a = Math.floor(start / AUDIO_CHUNK), b = Math.floor(end / AUDIO_CHUNK);
+  const rows = await withUser(userId, async (c) => (await c.query(
+    "select n, data from media_chunks where media_id = $1 and n between $2 and $3 order by n", [id, a, b])).rows as { n: number; data: Buffer }[]);
+  const out = new Uint8Array(end - start + 1);
+  for (const r of rows) {
+    const base = r.n * AUDIO_CHUNK;
+    const from = Math.max(start, base), to = Math.min(end, base + r.data.length - 1);
+    if (to >= from) out.set(r.data.subarray(from - base, to - base + 1), from - start);
+  }
+  return out;
+}
