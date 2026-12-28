@@ -21,4 +21,4 @@ export function relativeTime(iso: string, now = new Date()) {
 }
 
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
-export const BDM_URL = process.env.NEXT_PUBLIC_BDM_URL ?? "https://bdm-magazine.example";
+export const BDM_URL = process.env.NEXT_PUBLIC_BTB_URL ?? "https://collectifdesfreresenchrist.com";

@@ -3,7 +3,7 @@ import { withUser } from "@/lib/db";
 import { AdminList } from "@/components/admin/AdminList";
 import { NotAllowed } from "@/components/admin/NotAllowed";
 
-export const metadata = { title: "BDM Magazine — Administration" };
+export const metadata = { title: "BTB Mag — Administration" };
 
 export default async function AdminMagazine({ searchParams }: { searchParams: Promise<{ supprime?: string }> }) {
   const session = await pageSession("magazine.manage", "/admin/bdm");
@@ -11,7 +11,7 @@ export default async function AdminMagazine({ searchParams }: { searchParams: Pr
   const [{ supprime }, rows] = await Promise.all([searchParams,
     withUser(session.userId, async (c) => (await c.query("select * from magazine_publications order by published_on desc")).rows)]);
   return (
-    <AdminList title="BDM Magazine" base="/admin/bdm" addLabel="Nouvelle édition" deleted={!!supprime}
+    <AdminList title="BTB Mag" base="/admin/bdm" addLabel="Nouvelle édition" deleted={!!supprime}
       intro="Chaque nouvelle édition est annoncée aux abonnés (notification et e-mail)."
       items={rows.map((m) => ({
         id: m.id, title: `${m.issue_label} — ${m.title}`, image: m.cover_url,

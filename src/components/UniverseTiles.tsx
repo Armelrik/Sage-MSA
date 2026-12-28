@@ -8,7 +8,7 @@ const TILES = [
   { href: "/bible", title: "Bible", sub: "Lire et explorer les Écritures", icon: BookOpen, cls: "from-[#0B4F6C] to-[#14708F]" },
   { href: "/meditation", title: "Méditation", sub: "Étude, notes et mémorisation", icon: PenSquare, cls: "from-[#6A2FA8] to-[#8D4FD1]" },
   { href: "/news", title: "News MSA", sub: "Actualités du ministère", icon: Newspaper, cls: "from-msa-blue to-msa-sky" },
-  { href: "/bdm", title: "BDM Magazine", sub: "Le journal du ministère", icon: BookMarked, cls: "from-[#A86B12] to-msa-gold" },
+  { href: "/bdm", title: "BTB Mag", sub: "Collectif des Frères en Christ", icon: BookMarked, cls: "from-[#A86B12] to-msa-gold" },
   { href: "/bibliotheque", title: "Sophos", sub: "Les livres du Pst Amessan", icon: Library, cls: "col-span-2 sm:col-span-1 from-[#2a1f5c] to-msa-deep" },
 ];
 

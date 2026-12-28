@@ -178,7 +178,7 @@ export async function clipsForPassage(book: string, chapter: number) {
 // ---------------------------------------------------------------- News & BDM
 const NEWS_CATEGORY_LABELS: Record<NewsCategory, string> = {
   actualites: "Actualités MSA", annonces: "Annonces", vie_des_eglises: "Vie des églises", evenements: "Événements",
-  communiques: "Communiqués officiels", enseignements: "Enseignements", ministere: "Informations du ministère", bdm: "BDM Magazine",
+  communiques: "Communiqués officiels", enseignements: "Enseignements", ministere: "Informations du ministère", bdm: "BTB Mag",
 };
 export const newsCategoryLabel = (c: NewsCategory) => NEWS_CATEGORY_LABELS[c];
 export const NEWS_CATEGORIES = Object.entries(NEWS_CATEGORY_LABELS).map(([slug, name]) => ({ slug: slug as NewsCategory, name }));

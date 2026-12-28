@@ -21,7 +21,7 @@ const LINKS: { icon: keyof typeof Ionicons.glyphMap; label: string; href: Href }
   { icon: "heart-outline", label: "Faire un don", href: "/dons" },
   { icon: "library-outline", label: "Bibliothèque Sophos", href: "/sophos" },
   { icon: "newspaper-outline", label: "News MSA", href: "/news" },
-  { icon: "book-outline", label: "BDM Magazine", href: "/bdm" },
+  { icon: "book-outline", label: "BTB Mag", href: "/bdm" },
   { icon: "leaf-outline", label: "Méditation du jour", href: "/meditation" },
   { icon: "search-outline", label: "Recherche", href: "/recherche" },
 ];

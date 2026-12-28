@@ -117,8 +117,8 @@ export default function HomeScreen() {
           )}
 
           {q.data.magazine && (
-            <Section title="BDM Magazine" href="/bdm">
-              <Card onPress={() => router.push("/bdm")} label="BDM Magazine" style={{ flexDirection: "row", gap: S.md, alignItems: "center" }}>
+            <Section title="BTB Mag" href="/bdm">
+              <Card onPress={() => router.push("/bdm")} label="BTB Mag" style={{ flexDirection: "row", gap: S.md, alignItems: "center" }}>
                 {q.data.magazine.cover ? <Image alt="" source={{ uri: q.data.magazine.cover }} style={st.mag} contentFit="cover" /> : <View style={[st.mag, { backgroundColor: C.blue }]} />}
                 <View style={{ flex: 1 }}>
                   <Text style={st.series}>{q.data.magazine.issue}</Text>

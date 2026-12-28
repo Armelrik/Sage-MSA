@@ -9,6 +9,9 @@ const nextConfig = {
       { protocol: "https", hostname: "*.public.blob.vercel-storage.com" },
     ],
   },
+  async redirects() {
+    return [{ source: "/btb", destination: "/bdm", permanent: false }, { source: "/btb-mag", destination: "/bdm", permanent: false }];
+  },
   async headers() {
     return [
       {

@@ -14,7 +14,7 @@ const ROLE_HELP: Record<Role, string> = {
   super_admin: "Configuration technique et comptes. Aucun droit éditorial.",
   comite: "Vérifie, valide et publie les témoignages ; voit les justificatifs médicaux.",
   media: "Vidéos, extraits, programmes, églises et intervenants.",
-  editorial: "News MSA et BDM Magazine.",
+  editorial: "News MSA et BTB Mag.",
   contributeur: "Soumettre des témoignages (tous les membres).",
 };
 const ACTIONS: Record<string, string> = {

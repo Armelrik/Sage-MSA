@@ -6,15 +6,18 @@ import { api } from "@/lib/api";
 import type { MagazineIssue } from "@/lib/types";
 import { formatDate } from "@/lib/format";
 import { C, R, S } from "@/lib/theme";
+
+const BTB_URL = "https://collectifdesfreresenchrist.com";
 import { Button, Card, Empty, ErrorView, Loading, Screen, s as ui } from "@/components/ui";
 
 export default function BdmScreen() {
   const q = useQuery({ queryKey: ["magazine"], queryFn: () => api<{ issues: MagazineIssue[] }>("/magazine") });
   return (
     <Screen onRefresh={() => q.refetch()}>
-      <Text style={[ui.p, { color: C.muted, marginBottom: S.lg }]}>Le magazine de la Maison de Sagesse et d&apos;Adoration : enseignements, témoignages et vie du réseau.</Text>
+      <Text style={[ui.p, { color: C.muted, marginBottom: S.md }]}>BTB Mag, le magazine du Collectif des Frères en Christ.</Text>
+      <Button title="Lire BTB Mag" icon="open-outline" onPress={() => WebBrowser.openBrowserAsync(BTB_URL)} style={{ marginBottom: S.lg }} />
       {q.isPending ? <Loading /> : q.isError ? <ErrorView error={q.error} onRetry={() => q.refetch()} />
-        : q.data.issues.length === 0 ? <Empty text="Aucun numéro disponible pour le moment." />
+        : q.data.issues.length === 0 ? <Empty text="Les éditions sont publiées sur collectifdesfreresenchrist.com." />
         : q.data.issues.map((m) => (
           <Card key={m.id} onPress={() => WebBrowser.openBrowserAsync(m.url)} label={`Lire ${m.title}`}>
             <View style={{ flexDirection: "row", gap: S.md }}>

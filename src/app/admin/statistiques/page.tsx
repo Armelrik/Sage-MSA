@@ -133,7 +133,7 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
         <h3 className="font-semibold text-msa-deep">Contenus</h3>
         <dl className="mt-3 grid grid-cols-2 gap-4 text-sm sm:grid-cols-3 lg:grid-cols-6">
           {[["Vidéos publiées", s.content.clips], ["Liens vidéo à renseigner", s.content.clips_unlinked], ["News publiées", s.content.news],
-            ["Programmes à venir", s.content.events_upcoming], ["Éditions BDM", s.content.magazine]].map(([l, v]) => (
+            ["Programmes à venir", s.content.events_upcoming], ["Éditions BTB Mag", s.content.magazine]].map(([l, v]) => (
             <div key={l as string}><dt className="text-slate-500">{l}</dt><dd className="text-lg font-semibold tabular-nums">{nf(v as number)}</dd></div>
           ))}
           <div><dt className="text-slate-500">Fichiers stockés</dt><dd className="text-lg font-semibold tabular-nums">{String(s.content.storage_mb).replace(".", ",")} Mo</dd></div>

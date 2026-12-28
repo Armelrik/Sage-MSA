@@ -74,7 +74,7 @@ function Root() {
       <Stack.Screen name="article/[slug]" options={{ title: "News MSA" }} />
       <Stack.Screen name="programmes" options={{ title: "Programmes" }} />
       <Stack.Screen name="news" options={{ title: "News MSA" }} />
-      <Stack.Screen name="bdm" options={{ title: "BDM Magazine" }} />
+      <Stack.Screen name="bdm" options={{ title: "BTB Mag" }} />
       <Stack.Screen name="livre/[slug]" options={{ title: "Sophos" }} />
       <Stack.Screen name="temps" options={{ title: "Mon temps" }} />
       <Stack.Screen name="supprimer-compte" options={{ title: "Supprimer mon compte" }} />

@@ -334,21 +334,13 @@ export const NEWS: NewsArticle[] = [
     image: "/images/programmes/verites-profondes-presence.jpg", category: "evenements", author: "Équipe éditoriale MSA",
     publishedAt: "2026-12-08", status: "publie", churchId: ABJ, eventId: id(301),
   },
-  {
-    id: id(704), slug: "bdm-magazine-nouvelle-edition", title: "BDM Magazine : nouvelle édition disponible",
-    subtitle: "Le journal du ministère publie son nouveau numéro.",
-    body: ["La nouvelle édition de BDM Magazine est disponible sur sa plateforme officielle."],
-    image: "/images/programmes/verites-profondes-presence.jpg", category: "bdm", author: "Équipe éditoriale MSA",
-    publishedAt: "2026-12-14", status: "publie",
-  },
 ];
 
 /** Catalogue saisi par l'équipe dans l'administration (aucun titre inventé en démonstration). */
 export const BOOKS: Book[] = [];
 
+/** Éditions de BTB Mag : référencées par l'équipe éditoriale (aucune inventée en démonstration). */
 export const MAGAZINE: MagazineIssue[] = [
-  { id: id(801), title: "BDM Magazine", issue: "Édition de décembre 2026", date: "2026-12-14", description: "Le journal du ministère : enseignements, vie des églises et témoignages.", url: process.env.NEXT_PUBLIC_BDM_URL ?? "https://bdm-magazine.example" },
-  { id: id(802), title: "BDM Magazine", issue: "Édition de septembre 2026", date: "2026-09-05", description: "Numéro de rentrée.", url: process.env.NEXT_PUBLIC_BDM_URL ?? "https://bdm-magazine.example" },
 ];
 
 export const NOTIFICATIONS: AppNotification[] = [
@@ -356,7 +348,6 @@ export const NOTIFICATIONS: AppNotification[] = [
   { id: id(902), kind: "news", title: "Nouvelle actualité MSA", body: "Soirée de Vérités Profondes : les pièces de la présence de Dieu", href: "/news/soiree-verites-profondes-presence-de-dieu", createdAt: "2026-12-16T16:30:00Z" },
   { id: id(903), kind: "programme", title: "Nouveau programme", body: "Soirée de Vérités Profondes — Veillée de fin d'année", href: "/programmes/verites-profondes-reveillon", createdAt: "2026-12-16T14:30:00Z" },
   { id: id(904), kind: "meditation", title: "Votre méditation du jour", body: "Hébreux 4:16 — Prenez un temps d'étude et de prière.", href: "/meditation", createdAt: "2026-12-15T07:00:00Z", read: true },
-  { id: id(905), kind: "bdm", title: "BDM Magazine", body: "Une nouvelle édition est disponible.", href: "/bdm", createdAt: "2026-12-14T09:00:00Z", read: true },
 ];
 
 const evangiles = [

@@ -11,7 +11,7 @@ import { NotAllowed } from "@/components/admin/NotAllowed";
 import { deleteIssueAction, saveIssueAction } from "../actions";
 import { PdfField } from "../PdfField";
 
-export const metadata = { title: "Édition BDM — Administration" };
+export const metadata = { title: "Édition BTB Mag — Administration" };
 
 export default async function EditIssue({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ cree?: string }> }) {
   const { id } = await params;
