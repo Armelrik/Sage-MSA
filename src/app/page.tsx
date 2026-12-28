@@ -7,8 +7,9 @@ import { ClipCard, EventRow, NewsCard, SectionHeader, TestimonyCard } from "@/co
 import { HomeReadingPlan } from "@/components/HomeReadingPlan";
 import {
   getCategories, getChurches, getClips, getReadingPlans, getFeaturedEvent, getNews, getPassageText, getSpeakers,
-  getTestimonies, getUpcomingEvents, newsCategoryLabel,
+  featuredTestimony, getTestimonies, getUpcomingEvents, newsCategoryLabel,
 } from "@/lib/data";
+import { FeaturedTestimony } from "@/components/TestimonySpotlight";
 import { formatRef, refHref } from "@/lib/bible/refs";
 import { formatDate, formatTime } from "@/lib/format";
 
@@ -19,7 +20,12 @@ export default async function HomePage() {
     getFeaturedEvent(), getTestimonies(), getClips(), getNews(), getUpcomingEvents(), getChurches(), getCategories(), getSpeakers(),
   ]);
   const verse = verseOfDay();
-  const verseText = await getPassageText("lsg", verse);
+  const star = featuredTestimony(testimonies);
+  const others = testimonies.filter((t) => t.id !== star?.id).slice(0, 3);
+  const [verseText, starVerseText] = await Promise.all([
+    getPassageText("lsg", verse),
+    star?.verses[0] ? getPassageText(star.verses[0].version, star.verses[0]).catch(() => null) : null,
+  ]);
   const featuredClip = clips.find((c) => c.eventId === featured.id) ?? clips[0];
   const [topNews, ...otherNews] = news;
   const speaker = speakers.find((s) => featured.speakerIds.includes(s.id));
@@ -52,24 +58,40 @@ export default async function HomePage() {
         <UniverseTiles />
       </div>
 
-      <div className="container-page grid gap-8 lg:grid-cols-[1fr_1fr_340px]">
-        {/* Derniers témoignages */}
-        <section className="lg:col-span-1">
-          <SectionHeader title="Derniers témoignages" href="/temoignages" linkLabel="Voir tous les témoignages" />
-          <div className="space-y-3">
-            {testimonies.slice(0, 3).map((t) => (
-              <TestimonyCard key={t.id} t={t} church={churches.find((c) => c.id === t.churchId)} category={categories.find((c) => c.id === t.categoryIds[0])} />
-            ))}
-            {!testimonies.length && <p className="text-slate-500">Aucun témoignage publié pour l&apos;instant.</p>}
+      {/* Témoignages : les œuvres de Dieu, mises en avant */}
+      {star && (
+        <section className="container-page mb-10" aria-labelledby="temoignages-titre">
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <h2 id="temoignages-titre" className="section-title">Les œuvres de Dieu parmi nous</h2>
+              <p className="text-slate-600">Des témoignages relus par le comité MSA et reliés aux Écritures.</p>
+            </div>
+            <Link href="/temoignages" className="text-sm font-semibold text-msa-sky hover:underline">Tous les témoignages ({testimonies.length}) →</Link>
+          </div>
+          <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr] lg:items-start">
+            <FeaturedTestimony t={star} church={churches.find((c) => c.id === star.churchId)} category={categories.find((c) => c.id === star.categoryIds[0])} verseText={starVerseText} />
+            <div className="flex flex-col gap-3">
+              {others.map((t) => (
+                <TestimonyCard key={t.id} t={t} church={churches.find((c) => c.id === t.churchId)} category={categories.find((c) => c.id === t.categoryIds[0])} />
+              ))}
+              <Link href="/temoignages/soumettre" className="card flex items-center justify-between gap-3 border-2 border-dashed border-msa-gold/50 bg-msa-gold/5 p-4 font-semibold text-msa-deep transition hover:bg-msa-gold/10">
+                <span>Dieu a agi dans votre vie ? <span className="block text-sm font-normal text-slate-600">Partagez votre témoignage</span></span>
+                <span aria-hidden className="text-2xl text-msa-gold">→</span>
+              </Link>
+            </div>
           </div>
         </section>
+      )}
 
+      <div className="container-page grid gap-8 lg:grid-cols-[1fr_340px]">
         {/* Extraits récents */}
         <section>
           <SectionHeader title="Extraits récents" href="/extraits" linkLabel="Voir tous les extraits" />
+          <div className="grid gap-3 md:grid-cols-[2fr_1fr]">
           {featuredClip && <ClipCard c={featuredClip} large speakerName={speakers.find((s) => s.id === featuredClip.speakerId)?.name} />}
-          <div className="mt-3 grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-1 md:content-start">
             {clips.filter((c) => c.id !== featuredClip?.id).slice(0, 2).map((c) => <ClipCard key={c.id} c={c} />)}
+          </div>
           </div>
         </section>
 

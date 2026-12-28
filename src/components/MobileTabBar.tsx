@@ -1,14 +1,14 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, HandHeart, Home, Radio, UserRound } from "lucide-react";
+import { BookOpen, Home, Radio, Sparkles, UserRound } from "lucide-react";
 import { isActive } from "@/lib/nav";
 
 const TABS = [
   { href: "/", label: "Accueil", icon: Home },
+  { href: "/temoignages", label: "Témoignages", icon: Sparkles },
   { href: "/bible", label: "Bible", icon: BookOpen },
   { href: "/radio", label: "Radio", icon: Radio },
-  { href: "/priere", label: "Prière", icon: HandHeart },
   { href: "/mon-espace", label: "Mon espace", icon: UserRound },
 ];
 

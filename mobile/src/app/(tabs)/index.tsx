@@ -12,6 +12,22 @@ import { C, R, S } from "@/lib/theme";
 import { Button, Card, ErrorView, Loading, Screen, Section, s as ui } from "@/components/ui";
 import { ClipItem, EventItem, NewsItem, TestimonyItem } from "@/components/cards";
 import { BookCover } from "@/components/BookCover";
+import type { TestimonyCard } from "@/lib/types";
+
+/** Témoignage à la une : grand encart violet, le récit en premier. */
+function FeaturedTestimony({ t }: { t: TestimonyCard }) {
+  return (
+    <Pressable onPress={() => router.push(`/temoignage/${t.slug}`)} accessibilityRole="link" accessibilityLabel={`Témoignage à la une : ${t.title}`}
+      style={({ pressed }) => [st.star, pressed && { opacity: 0.9 }]}>
+      <Text style={st.starLabel}>✦ TÉMOIGNAGE À LA UNE</Text>
+      <Text style={st.starTitle}>{t.title}</Text>
+      <Text style={st.starSummary} numberOfLines={5}>« {t.summary} »</Text>
+      <Text style={st.starMeta}>{t.publicName}{t.church ? ` · ${t.church}` : ""}</Text>
+      {t.verses[0] && <Text style={st.starVerse}>📖 {t.verses[0]}</Text>}
+      <Text style={st.starCta}>Lire le témoignage →</Text>
+    </Pressable>
+  );
+}
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const LOGO = require("@/assets/images/logo-white.png");
@@ -58,6 +74,14 @@ export default function HomeScreen() {
             ))}
           </View>
 
+          {(q.data.featuredTestimony || q.data.testimonies.length > 0) && (
+            <Section title="Les œuvres de Dieu parmi nous" href="/temoignages">
+              {q.data.featuredTestimony && <FeaturedTestimony t={q.data.featuredTestimony} />}
+              {q.data.testimonies.slice(0, 2).map((t) => <TestimonyItem key={t.id} t={t} />)}
+              <Button title="Partager mon témoignage" variant="gold" icon="create-outline" onPress={() => router.push("/partager")} />
+            </Section>
+          )}
+
           {q.data.featuredEvent && (
             <Section title="À la une">
               <Card style={{ padding: 0, overflow: "hidden" }} onPress={() => router.push(`/programme/${q.data.featuredEvent!.slug}`)} label={q.data.featuredEvent.name}>
@@ -78,11 +102,6 @@ export default function HomeScreen() {
               <ClipItem c={q.data.featuredClip} wide />
             </Section>
           )}
-
-          <Section title="Témoignages récents" href="/temoignages">
-            {q.data.testimonies.slice(0, 3).map((t) => <TestimonyItem key={t.id} t={t} />)}
-            <Button title="Partager mon témoignage" variant="gold" icon="create-outline" onPress={() => router.push("/partager")} />
-          </Section>
 
           {q.data.clips.length > 0 && (
             <Section title="Extraits" href="/videos">
@@ -135,6 +154,13 @@ export default function HomeScreen() {
 }
 
 const st = StyleSheet.create({
+  star: { backgroundColor: C.violet, borderRadius: R.lg, padding: S.xl, marginBottom: S.md },
+  starLabel: { color: C.gold, fontSize: 12, fontWeight: "700", letterSpacing: 1.2 },
+  starTitle: { color: C.white, fontSize: 22, fontWeight: "800", marginTop: S.sm, lineHeight: 28 },
+  starSummary: { color: "rgba(255,255,255,0.9)", fontSize: 16, lineHeight: 24, marginTop: S.md },
+  starMeta: { color: C.white, fontWeight: "600", marginTop: S.md },
+  starVerse: { color: C.gold, fontWeight: "700", marginTop: S.sm },
+  starCta: { color: C.white, fontWeight: "700", marginTop: S.lg, textDecorationLine: "underline" },
   header: { backgroundColor: C.deep, flexDirection: "row", alignItems: "center", gap: S.md, paddingHorizontal: S.lg, paddingBottom: S.md },
   logo: { width: 34, height: 44 },
   brand: { color: C.white, fontSize: 22, fontWeight: "800" },

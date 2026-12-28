@@ -381,6 +381,16 @@ select set_config('app.user_id', '', true);
 select pg_temp.check((select count(*) from media_chunks where media_id = '00000000-0000-4000-8000-00000000f0a1') = 1, 'fichier complet : lisible par tous');
 select set_config('app.user_id', (select membre::text from ids), true);
 
+-- Témoignage à la une ---------------------------------------------------------------
+select set_config('app.user_id', (select media::text from ids), true);
+select pg_temp.expect_error($$update testimonies set featured_at = now() where id = (select id from testimonies where status = 'publie' order by id limit 1)$$, 'le responsable média ne met pas un témoignage à la une');
+select set_config('app.user_id', (select comite::text from ids), true);
+update testimonies set featured_at = now() where id = (select id from testimonies where status = 'publie' order by id limit 1);
+select pg_temp.check((select count(*) from testimonies where featured_at is not null) = 1, 'le comité met un témoignage publié à la une');
+update testimonies set featured_at = now() where id = (select id from testimonies where status <> 'publie' order by id limit 1);
+select pg_temp.check((select count(*) from testimonies where featured_at is not null and status <> 'publie') = 0, 'un témoignage non publié ne peut pas être à la une');
+select set_config('app.user_id', (select membre::text from ids), true);
+
 -- Mise en production : tentatives de connexion et suppression de compte ------------
 select set_config('app.user_id', '', true);
 select pg_temp.expect_error($$select count(*) from auth_failures$$, 'les traces de connexion ne sont pas lisibles');

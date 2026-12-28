@@ -23,7 +23,7 @@ Sans `DATABASE_URL`, le site tourne sur des **données de démonstration** (affi
 
 - `db/migrations/0001_schema.sql` — modèle de données complet (UUID, `created_at`/`updated_at`, référentiel biblique canonique indépendant des traductions).
 - `db/migrations/0002_security_workflow.sql` — rôles et permissions, **RLS** (rôle `sage_app` + `app.user_id`), machine à états des témoignages appliquée en base et historisée, notifications déclenchées par les événements métier sans doublons, protection des justificatifs médicaux.
-- `db/tests/security_workflow.sql` — 120 contrôles (bibliothèque, gouvernance, confidentialité, notifications, fichiers, comptes, appareils mobiles).
+- `db/tests/security_workflow.sql` — 123 contrôles (témoignage à la une, bibliothèque, gouvernance, confidentialité, notifications, fichiers, comptes, appareils mobiles).
 
 ```bash
 cp .env.example .env.local     # renseigner DATABASE_URL (Neon) et AUTH_SECRET

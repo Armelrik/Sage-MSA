@@ -117,6 +117,7 @@ export type Testimony = {
   clipIds: UUID[];
   photo?: string;
   videoDuration?: string;
+  featuredAt?: string; // mis à la une par le comité
 };
 
 export type ClipKind =

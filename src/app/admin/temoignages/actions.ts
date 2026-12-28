@@ -15,6 +15,16 @@ export async function moderateAction(id: string, to: TestimonyStatus, comment: s
   return r;
 }
 
+/** Mettre à la une (accueil et page Témoignages) ou retirer de la une. */
+export async function featureAction(id: string, on: boolean) {
+  const { featureTestimony } = await import("@/lib/data");
+  const session = await getSession();
+  if (!session) return { ok: false, error: "Non connecté" };
+  const r = await featureTestimony(session, id, on);
+  if (r.ok) { revalidatePath("/admin/temoignages"); revalidatePath("/temoignages", "layout"); revalidatePath("/"); }
+  return r;
+}
+
 /** Le comité publie ou retire une photo jointe (jamais un justificatif médical, et seulement avec l'accord de l'auteur). */
 export async function togglePhotoAction(mediaId: string, testimonyId: string) {
   const { can } = await import("@/lib/permissions");

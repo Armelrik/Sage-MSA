@@ -71,7 +71,8 @@ export type Passage = { ref: string; refObj: VerseRef; text: string | null };
 
 export type Home = {
   verseOfDay: Passage; meditation: Passage; featuredEvent: EventCard | null; featuredClip: ClipCard | null;
-  upcoming: EventCard[]; clips: ClipCard[]; testimonies: TestimonyCard[]; news: NewsCard[]; books: BookCard[]; magazine: MagazineIssue | null;
+  upcoming: EventCard[]; clips: ClipCard[]; testimonies: TestimonyCard[];
+  featuredTestimony?: TestimonyCard | null; testimonyCount?: number; news: NewsCard[]; books: BookCard[]; magazine: MagazineIssue | null;
 };
 
 export type Chapter = {

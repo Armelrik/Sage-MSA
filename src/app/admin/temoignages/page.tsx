@@ -4,6 +4,7 @@ import { getChurches, getModerationQueue } from "@/lib/data";
 import { can, nextStatuses, STATUS_LABELS } from "@/lib/permissions";
 import { formatRef } from "@/lib/bible/refs";
 import { ModerationButtons } from "./ModerationButtons";
+import { FeatureButton } from "./FeatureButton";
 import { TestimonyAttachments } from "./Attachments";
 import { testimonyFiles } from "@/lib/storage";
 
@@ -16,10 +17,11 @@ export default async function ModerationPage() {
   const [queue, churches] = await Promise.all([getModerationQueue(session), getChurches()]);
   const files = await testimonyFiles(session, queue.map((t) => t.id)).catch(() => []);
   const canPublishPhotos = can(session.roles, "testimony.review");
+  const canFeature = can(session.roles, "testimony.publish");
   return (
     <div className="container-page py-8">
       <h1 className="section-title">Modération des témoignages</h1>
-      <p className="text-sm text-slate-500">Le comité MSA détient seul l&apos;autorité de validation et de publication. Chaque décision est historisée.</p>
+      <p className="text-sm text-slate-500">« Mettre à la une » place un témoignage publié en tête de l&apos;accueil et de la page Témoignages. Le comité MSA détient seul l&apos;autorité de validation et de publication. Chaque décision est historisée.</p>
       <div className="mt-6 space-y-3">
         {queue.map((t) => {
           const next = nextStatuses(t.status, { roles: session.roles, isOwner: false });
@@ -31,7 +33,10 @@ export default async function ModerationPage() {
                   <p className="text-sm text-slate-500">{t.publicName} · {churches.find((c) => c.id === t.churchId)?.name} · {t.verses.map(formatRef).join(", ")}</p>
                   <p className="mt-1 text-sm">{t.summary}</p>
                 </div>
-                <span className="chip bg-msa-mist text-xs">{STATUS_LABELS[t.status]}</span>
+                <div className="flex flex-col items-end gap-2">
+                  <span className="chip bg-msa-mist text-xs">{STATUS_LABELS[t.status]}</span>
+                  {canFeature && t.status === "publie" && <FeatureButton id={t.id} featured={!!t.featuredAt} />}
+                </div>
               </div>
               <TestimonyAttachments files={files.filter((f) => f.testimonyId === t.id)} canPublish={canPublishPhotos} />
               {next.length > 0 ? <ModerationButtons id={t.id} next={next.map((s) => ({ value: s, label: STATUS_LABELS[s] }))} />

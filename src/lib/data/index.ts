@@ -64,6 +64,7 @@ function mapTestimony(r: Record<string, unknown>): Testimony {
       book: bookOsis(v.b), chapter: v.c, verseStart: v.s, verseEnd: v.e ?? undefined, version: v.v ?? "lsg", association: v.a as never, note: v.n ?? undefined,
     })),
     clipIds: (r.clip_ids as string[]) ?? [],
+    featuredAt: iso(r.featured_at),
   };
 }
 
@@ -146,6 +147,17 @@ export async function getTestimonies(f: TestimonyFilters = {}): Promise<Testimon
       (!f.speaker || t.speakerId === f.speaker) &&
       (!needle || normalize(`${t.title} ${t.summary} ${t.story.join(" ")} ${t.verses.map(formatRef).join(" ")}`).includes(needle)),
   );
+}
+
+/** Le témoignage à la une : le dernier choisi par le comité, sinon le plus récent. */
+export function featuredTestimony(list: Testimony[]): Testimony | undefined {
+  return [...list].filter((t) => t.featuredAt).sort((a, b) => b.featuredAt!.localeCompare(a.featuredAt!))[0] ?? list[0];
+}
+
+/** Témoignages proches : même catégorie d'abord, puis même église, puis les plus récents. */
+export function relatedTestimonies(t: Testimony, list: Testimony[], n = 3): Testimony[] {
+  const score = (o: Testimony) => (o.categoryIds.some((c) => t.categoryIds.includes(c)) ? 2 : 0) + (o.churchId === t.churchId ? 1 : 0);
+  return list.filter((o) => o.id !== t.id).map((o, i) => ({ o, s: score(o), i })).sort((a, b) => b.s - a.s || a.i - b.i).slice(0, n).map((x) => x.o);
 }
 
 export async function getTestimony(slug: string): Promise<Testimony | undefined> {
@@ -343,7 +355,7 @@ export async function submitTestimony(s: TestimonySubmission, session: Session):
   });
 }
 
-export type QueueItem = Pick<Testimony, "id" | "slug" | "title" | "summary" | "publicName" | "churchId" | "status" | "eventDate" | "verses"> & { submittedAt?: string };
+export type QueueItem = Pick<Testimony, "id" | "slug" | "title" | "summary" | "publicName" | "churchId" | "status" | "eventDate" | "verses" | "featuredAt"> & { submittedAt?: string };
 
 export async function getModerationQueue(session: Session): Promise<QueueItem[]> {
   if (!db() || session.demo) return seed.TESTIMONIES.map((t) => ({ ...t, submittedAt: t.publishedAt ?? t.eventDate }));
@@ -365,6 +377,18 @@ export async function transitionTestimony(session: Session, id: string, to: Test
       if (r.rowCount === 0) throw new Error("Témoignage introuvable ou non autorisé");
     });
     return { ok: true };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : "Erreur" };
+  }
+}
+
+/** Le comité met un témoignage publié à la une, ou l'en retire. */
+export async function featureTestimony(session: Session, id: string, on: boolean): Promise<{ ok: boolean; error?: string }> {
+  if (!db() || session.demo) return { ok: false, error: "Indisponible en démonstration" };
+  try {
+    const r = await withUser(session.userId, (c) => c.query(
+      "update testimonies set featured_at = case when $2 then now() else null end where id = $1 and status = 'publie'", [id, on]));
+    return r.rowCount ? { ok: true } : { ok: false, error: "Seul un témoignage publié peut être mis à la une." };
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : "Erreur" };
   }

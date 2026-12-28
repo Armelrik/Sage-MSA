@@ -7,6 +7,7 @@ export type NavGroup = { label: string; href?: string; items?: NavItem[] };
 
 export const NAV: NavGroup[] = [
   { label: "Accueil", href: "/" },
+  { label: "Témoignages", href: "/temoignages" },
   {
     label: "Bible", items: [
       { href: "/bible", label: "Lire la Bible", desc: "Quatre versions, chapitres lus en couleur" },
@@ -22,7 +23,6 @@ export const NAV: NavGroup[] = [
       { href: "/extraits", label: "Extraits vidéo", desc: "Prédications et services prophétiques" },
     ],
   },
-  { label: "Témoignages", href: "/temoignages" },
   { label: "Prière", href: "/priere" },
   {
     label: "Ministère", items: [

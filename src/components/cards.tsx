@@ -21,7 +21,7 @@ export function VerseLink({ verse: r, version }: { verse: { book: string; chapte
   );
 }
 
-function Initials({ name }: { name: string }) {
+export function Initials({ name }: { name: string }) {
   const initials = name.replace(/^(Sœur|Frère|Famille)\s+/i, "").split(/[\s.]+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("") || "✦";
   return (
     <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-msa-violet via-msa-blue to-msa-deep text-2xl font-bold text-white/90">

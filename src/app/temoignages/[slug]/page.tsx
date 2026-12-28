@@ -4,8 +4,9 @@ import type { Metadata } from "next";
 import { BadgeCheck, Building2, CalendarDays, Mic, ShieldAlert } from "lucide-react";
 import { publicTestimonyPhotos } from "@/lib/storage";
 import { hasDatabase } from "@/lib/db";
-import { getCategories, getChurch, getClip, getEvent, getPassageText, getSpeaker, getTestimony } from "@/lib/data";
-import { CategoryPill, ClipCard, VerseLink } from "@/components/cards";
+import { getCategories, getChurch, getChurches, getClip, getEvent, getPassageText, getPublishedTestimonies, getSpeaker, getTestimony, relatedTestimonies } from "@/lib/data";
+import { ShareTestimonyBand } from "@/components/TestimonySpotlight";
+import { CategoryPill, ClipCard, TestimonyCard, VerseLink } from "@/components/cards";
 import { ShareButton } from "@/components/ShareButton";
 import { formatRef } from "@/lib/bible/refs";
 import { formatDate } from "@/lib/format";
@@ -34,10 +35,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function TestimonyPage({ params }: Props) {
   const t = await getTestimony((await params).slug);
   if (!t) notFound();
-  const [church, event, speaker, categories, clips, verseTexts] = await Promise.all([
+  const [church, event, speaker, categories, clips, verseTexts, all, churches] = await Promise.all([
     getChurch(t.churchId), t.eventId ? getEvent(t.eventId) : undefined, t.speakerId ? getSpeaker(t.speakerId) : undefined,
     getCategories(), Promise.all(t.clipIds.map(getClip)), Promise.all(t.verses.map((v) => getPassageText(v.version, v))),
+    getPublishedTestimonies(), getChurches(),
   ]);
+  const related = relatedTestimonies(t, all);
   const cats = categories.filter((c) => t.categoryIds.includes(c.id));
   const photos = hasDatabase() ? await publicTestimonyPhotos(t.id).catch(() => []) : [];
 
@@ -93,6 +96,16 @@ export default async function TestimonyPage({ params }: Props) {
           <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
           Ce témoignage a été examiné par le comité MSA. Une validation éditoriale ne constitue pas une certification médicale ou une preuve scientifique.
         </p>
+
+        {related.length > 0 && (
+          <section className="mt-12">
+            <h2 className="section-title mb-4">D&apos;autres œuvres de Dieu</h2>
+            <div className="grid gap-3">
+              {related.map((r) => <TestimonyCard key={r.id} t={r} church={churches.find((c) => c.id === r.churchId)} category={categories.find((c) => c.id === r.categoryIds[0])} />)}
+            </div>
+          </section>
+        )}
+        <ShareTestimonyBand className="mt-10" />
       </div>
 
       <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start">
