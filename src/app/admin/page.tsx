@@ -10,6 +10,7 @@ export const metadata = { title: "Administration", robots: { index: false } };
 export default async function AdminPage() {
   const session = await getSession();
   if (!session) redirect("/connexion?next=/admin");
+  if (!can(session.roles, "dashboard.view") && can(session.roles, "church.submit")) redirect("/admin/mon-eglise");
   if (!can(session.roles, "dashboard.view")) return <p className="container-page py-16 text-center">Accès réservé aux équipes MSA.</p>;
   const s = await getDashboardStats(session);
   const kpis = [
@@ -27,6 +28,7 @@ export default async function AdminPage() {
     { href: "/admin/radio", title: "Webradio", desc: "Grille de diffusion en continu : prédications, louange, enseignements ; antenne ouverte ou fermée.", perm: "radio.manage" },
     { href: "/admin/comprendre", title: "Comprendre la Bible", desc: "Fiches des 66 livres, groupes, parcours par principes : rédaction et validation par le comité.", perm: "teaching.write" },
     { href: "/admin/bdm", title: "BTB Mag", desc: "Publier les éditions (couverture, PDF ou lien).", perm: "magazine.manage" },
+    { href: "/admin/eglises-locales", title: "Propositions des églises locales", desc: "Programmes et annonces proposés par les responsables d'église : publier ou refuser avec un mot.", perm: "church.review" },
     { href: "/admin/lecons", title: "Leçons du culte", desc: "La question de la semaine sur le dernier culte : publier, clore, modérer les réponses signalées.", perm: "lessons.manage" },
     { href: "/admin/priere", title: "Sujets de prière", desc: "Sujets signalés par les membres : rétablir ou masquer.", perm: "prayer.moderate" },
     { href: "/admin/dons", title: "Dons et offrandes", desc: "Lien vers la plateforme de dons de la MSA et autres moyens de donner.", perm: "platform.configure" },

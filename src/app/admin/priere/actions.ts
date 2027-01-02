@@ -7,6 +7,7 @@ export async function moderatePrayerAction(_: ActionState, f: FormData): Promise
   const auth = await actionSession("prayer.moderate");
   if ("error" in auth) return auth;
   const id = str(f, "id"), action = str(f, "action");
+  if (!["publier", "masquer", "supprimer"].includes(action)) return { error: "Action inconnue." };
   try {
     if (action === "supprimer") await deletePrayer(auth.session, id);
     else await moderatePrayer(auth.session, id, action === "publier" ? "publier" : "masquer");

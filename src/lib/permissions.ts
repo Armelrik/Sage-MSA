@@ -3,7 +3,7 @@ import type { TestimonyStatus } from "@/lib/types";
 // Rôles et permissions (cahier des charges §16.2). Toute vérification se fait
 // côté serveur ; la base applique en plus des politiques RLS équivalentes.
 
-export type Role = "super_admin" | "comite" | "media" | "editorial" | "contributeur";
+export type Role = "super_admin" | "comite" | "media" | "editorial" | "responsable_eglise" | "contributeur";
 
 export type Permission =
   | "platform.configure"
@@ -21,6 +21,8 @@ export type Permission =
   | "library.manage"
   | "prayer.moderate"
   | "lessons.manage"
+  | "church.submit"
+  | "church.review"
   | "teaching.write"
   | "teaching.publish"
   | "radio.manage"
@@ -31,15 +33,17 @@ export const ROLE_LABELS: Record<Role, string> = {
   comite: "Comité MSA",
   media: "Responsable média",
   editorial: "Équipe éditoriale centrale",
+  responsable_eglise: "Responsable d'église locale",
   contributeur: "Contributeur",
 };
 
 export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
   // Le rôle technique ne donne PAS le droit de publier des contenus éditoriaux.
   super_admin: ["platform.configure", "users.manage", "dashboard.view", "testimony.submit"],
-  comite: ["testimony.review", "testimony.decide", "testimony.publish", "prayer.moderate", "lessons.manage", "teaching.write", "teaching.publish", "radio.manage", "dashboard.view", "testimony.submit"],
+  comite: ["testimony.review", "testimony.decide", "testimony.publish", "prayer.moderate", "lessons.manage", "church.review", "teaching.write", "teaching.publish", "radio.manage", "dashboard.view", "testimony.submit"],
   media: ["media.manage", "events.manage", "radio.manage", "dashboard.view", "testimony.submit"],
   editorial: ["lessons.manage", "news.write", "news.edit", "news.publish", "magazine.manage", "library.manage", "teaching.write", "dashboard.view", "testimony.submit"],
+  responsable_eglise: ["church.submit", "testimony.submit"],
   contributeur: ["testimony.submit"],
 };
 

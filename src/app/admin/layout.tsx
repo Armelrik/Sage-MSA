@@ -10,6 +10,8 @@ const LINKS: { href: string; label: string; perm: Permission }[] = [
   { href: "/admin/extraits", label: "Vidéos", perm: "media.manage" },
   { href: "/admin/programmes", label: "Programmes", perm: "events.manage" },
   { href: "/admin/eglises", label: "Églises", perm: "events.manage" },
+  { href: "/admin/eglises-locales", label: "Propositions des églises", perm: "church.review" },
+  { href: "/admin/mon-eglise", label: "Mon église", perm: "church.submit" },
   { href: "/admin/intervenants", label: "Intervenants", perm: "events.manage" },
   { href: "/admin/news", label: "News", perm: "news.write" },
   { href: "/admin/bdm", label: "BTB Mag", perm: "magazine.manage" },

@@ -6,6 +6,7 @@ import { withUser } from "@/lib/db";
 import { hashPassword } from "@/lib/auth";
 import { actionSession, dbError, str, type ActionState } from "@/lib/admin/guard";
 import { ROLE_LABELS, type Role } from "@/lib/permissions";
+import { setChurchesOfUser } from "@/lib/church-space";
 
 const UUID = z.string().uuid();
 const ROLES = Object.keys(ROLE_LABELS) as Role[];
@@ -21,6 +22,9 @@ export async function saveRolesAction(_: Result, f: FormData): Promise<Result> {
   const wanted = ROLES.filter((r) => f.get(`role_${r}`) === "on");
   if (!wanted.includes("contributeur")) wanted.push("contributeur");
   const level = LEVELS.includes(str(f, "editorialLevel")) ? str(f, "editorialLevel") : "redacteur";
+  const churches = wanted.includes("responsable_eglise") ? f.getAll("church").map(String).filter((c) => UUID.safeParse(c).success) : [];
+  if (wanted.includes("responsable_eglise") && churches.length === 0)
+    return { error: "Cochez au moins une église pour un responsable d'église locale." };
   if (id === auth.session.userId && !wanted.includes("super_admin"))
     return { error: "Vous ne pouvez pas retirer votre propre rôle de super administrateur." };
   try {
@@ -34,8 +38,9 @@ export async function saveRolesAction(_: Result, f: FormData): Promise<Result> {
          on conflict (user_id, role_id) do update set editorial_level = excluded.editorial_level, updated_at = now()`,
         [id, wanted, level, auth.session.userId]);
       await c.query("insert into audit_logs (actor_id, action, entity, entity_id, data) values ($1, 'roles.update', 'user', $2, $3)",
-        [auth.session.userId, id, JSON.stringify({ before: before.map((b) => b.code), after: wanted, editorial_level: wanted.includes("editorial") ? level : null })]);
+        [auth.session.userId, id, JSON.stringify({ before: before.map((b) => b.code), after: wanted, editorial_level: wanted.includes("editorial") ? level : null, churches })]);
     });
+    await setChurchesOfUser(auth.session, id, churches);
     revalidatePath("/admin/utilisateurs");
     return { ok: true, message: "Rôles enregistrés. Ils s'appliquent dès la prochaine page consultée par la personne." };
   } catch (e) {

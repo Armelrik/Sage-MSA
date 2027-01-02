@@ -492,6 +492,49 @@ select pg_temp.check((select count(*) from live_now) = 0, 'l''équipe média ter
 update live_streams set ended_at = null, started_at = now() - interval '9 hours' where id = '00000000-0000-4000-8000-00000000f001';
 select pg_temp.check((select count(*) from live_now) = 0, 'un direct oublié disparaît au bout de 8 heures');
 
+-- Espace des églises locales -------------------------------------------------------
+reset role;
+insert into user_roles (user_id, role_id) select (select autre from ids), id from roles where code = 'responsable_eglise';
+set local role sage_app;
+select set_config('app.user_id', (select membre::text from ids), true);
+select pg_temp.expect_error($$insert into church_submissions (id, church_id, kind, title, event_type, starts_at, submitted_by) values ('00000000-0000-4000-8000-000000009009', '00000000-0000-4000-8000-000000000101', 'programme', 'Culte pirate', 'culte', now() + interval '3 days', (select membre from ids))$$, 'un membre ne propose pas de programme pour une église');
+select pg_temp.expect_error($$insert into church_managers (user_id, church_id) values ((select membre from ids), '00000000-0000-4000-8000-000000000101')$$, 'un membre ne se rattache pas à une église');
+select set_config('app.user_id', (select autre::text from ids), true);
+select pg_temp.expect_error($$insert into church_submissions (church_id, kind, title, event_type, starts_at, submitted_by) values ('00000000-0000-4000-8000-000000000101', 'programme', 'Culte sans église confiée', 'culte', now() + interval '3 days', (select autre from ids))$$, 'un responsable sans église confiée ne propose rien');
+select set_config('app.user_id', (select tech::text from ids), true);
+insert into church_managers (user_id, church_id) values ((select autre from ids), '00000000-0000-4000-8000-000000000101');
+select set_config('app.user_id', (select autre::text from ids), true);
+insert into church_submissions (id, church_id, kind, title, body, event_type, starts_at, venue, submitted_by)
+values ('00000000-0000-4000-8000-000000009001', '00000000-0000-4000-8000-000000000101', 'programme', 'Veillée de prière à Abidjan', 'Une nuit de prière et d''adoration.', 'veillee', now() + interval '5 days', 'Temple', (select autre from ids));
+select pg_temp.expect_error($$insert into church_submissions (church_id, kind, title, event_type, starts_at, submitted_by) values ((select id from churches where slug = 'bouake'), 'programme', 'Culte dans une autre église', 'culte', now() + interval '3 days', (select autre from ids))$$, 'un responsable ne propose pas pour une autre église');
+select pg_temp.expect_error($$insert into church_submissions (church_id, kind, title, body, status, submitted_by) values ('00000000-0000-4000-8000-000000000101', 'annonce', 'Annonce déjà publiée', 'Une annonce qui se publierait toute seule sans le comité.', 'publie', (select autre from ids))$$, 'un responsable ne publie pas lui-même');
+select pg_temp.expect_error($$update church_submissions set status = 'publie' where id = '00000000-0000-4000-8000-000000009001'$$, 'un responsable ne valide pas sa proposition');
+select pg_temp.expect_error($$select review_church_submission('00000000-0000-4000-8000-000000009001', 'publier', '')$$, 'seul le comité décide');
+select set_config('app.user_id', (select membre::text from ids), true);
+select pg_temp.check((select count(*) from church_submissions) = 0, 'un membre ne lit pas les propositions');
+select set_config('app.user_id', (select comite::text from ids), true);
+select pg_temp.check((select count(*) from notifications where dedupe_key = 'eglise:' || '00000000-0000-4000-8000-000000009001') = 1, 'le comité est prévenu d''une proposition');
+select review_church_submission('00000000-0000-4000-8000-000000009001', 'publier', 'Merci, c''est en ligne.');
+select pg_temp.check((select e.status = 'annonce' and e.church_id = '00000000-0000-4000-8000-000000000101' and e.type = 'veillee' and e.venue = 'Temple'
+  from church_submissions s join events e on e.id = s.event_id where s.id = '00000000-0000-4000-8000-000000009001'), 'la proposition validée devient un programme de l''église');
+select pg_temp.expect_error($$select review_church_submission('00000000-0000-4000-8000-000000009001', 'refuser', 'Trop tard')$$, 'une proposition n''est traitée qu''une fois');
+select set_config('app.user_id', (select autre::text from ids), true);
+select pg_temp.check((select count(*) from notifications where dedupe_key = 'eglise-decision:' || '00000000-0000-4000-8000-000000009001') = 1, 'le responsable est prévenu de la décision');
+select pg_temp.expect_error($$update church_submissions set title = 'Modifiée après publication' where id = '00000000-0000-4000-8000-000000009001'$$, 'une proposition publiée n''est plus modifiable');
+delete from church_submissions where id = '00000000-0000-4000-8000-000000009001';
+select pg_temp.check((select count(*) from church_submissions where id = '00000000-0000-4000-8000-000000009001') = 1, 'une proposition publiée ne se supprime pas');
+insert into church_submissions (id, church_id, kind, title, body, submitted_by)
+values ('00000000-0000-4000-8000-000000009002', '00000000-0000-4000-8000-000000000101', 'annonce', 'Collecte de vêtements', 'Nous collectons des vêtements pour les familles du quartier tout le mois.', (select autre from ids)),
+       ('00000000-0000-4000-8000-000000009003', '00000000-0000-4000-8000-000000000101', 'annonce', 'Baptêmes le mois prochain', 'Les baptêmes auront lieu le premier dimanche du mois prochain après le culte.', (select autre from ids));
+update church_submissions set title = 'Collecte de vêtements et de vivres' where id = '00000000-0000-4000-8000-000000009002';
+select pg_temp.check((select title from church_submissions where id = '00000000-0000-4000-8000-000000009002') like '%vivres', 'le responsable corrige sa proposition en attente');
+select set_config('app.user_id', (select comite::text from ids), true);
+select review_church_submission('00000000-0000-4000-8000-000000009002', 'refuser', 'Merci de préciser le lieu de dépôt.');
+select pg_temp.check((select status = 'refuse' and news_id is null from church_submissions where id = '00000000-0000-4000-8000-000000009002'), 'un refus ne publie rien');
+select review_church_submission('00000000-0000-4000-8000-000000009003', 'publier', '');
+select set_config('app.user_id', '', true);
+select pg_temp.check((select count(*) from news_articles n where n.title = 'Baptêmes le mois prochain' and n.author_label = 'MSA Abidjan') = 1, 'l''annonce validée est publiée au nom de l''église');
+
 -- Mise en production : tentatives de connexion et suppression de compte ------------
 select set_config('app.user_id', '', true);
 select pg_temp.expect_error($$select count(*) from auth_failures$$, 'les traces de connexion ne sont pas lisibles');

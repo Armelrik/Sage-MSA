@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import { pageSession } from "@/lib/admin/guard";
 import { getUser } from "@/lib/admin/users";
+import { refOptions } from "@/lib/admin/refs";
+import { churchesOfUser } from "@/lib/church-space";
 import { ROLE_LABELS, ROLE_PERMISSIONS, type Role } from "@/lib/permissions";
 import { AdminForm } from "@/components/admin/AdminForm";
 import { EditHeader } from "@/components/admin/AdminList";
@@ -15,6 +17,7 @@ const ROLE_HELP: Record<Role, string> = {
   comite: "Vérifie, valide et publie les témoignages ; voit les justificatifs médicaux.",
   media: "Vidéos, extraits, programmes, églises et intervenants.",
   editorial: "News MSA et BTB Mag.",
+  responsable_eglise: "Propose des programmes et des annonces pour les églises cochées ci-dessous ; le comité les valide.",
   contributeur: "Soumettre des témoignages (tous les membres).",
 };
 const ACTIONS: Record<string, string> = {
@@ -26,7 +29,7 @@ export default async function EditUser({ params }: { params: Promise<{ id: strin
   const session = await pageSession("users.manage", `/admin/utilisateurs/${id}`);
   if (!session) return <NotAllowed />;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
-  const data = await getUser(session, id);
+  const [data, refs, managed] = await Promise.all([getUser(session, id), refOptions(session), churchesOfUser(session, id)]);
   if (!data) notFound();
   const { user: u, log } = data;
   const self = u.id === session.userId;
@@ -56,6 +59,14 @@ export default async function EditUser({ params }: { params: Promise<{ id: strin
             <option value="responsable">Responsable de publication — publie</option>
           </select>
         </label>
+        <fieldset>
+          <legend className="label">Églises confiées (si responsable d&apos;église locale)</legend>
+          <div className="mt-1 grid max-h-56 gap-1 overflow-y-auto rounded-xl border border-slate-200 p-3 sm:grid-cols-2">
+            {refs.churches.map((c) => (
+              <label key={c.value} className="flex items-center gap-2 text-sm"><input type="checkbox" name="church" value={c.value} defaultChecked={managed.includes(c.value)} /> {c.label}</label>
+            ))}
+          </div>
+        </fieldset>
         {self && <p className="text-xs text-slate-500">Vous ne pouvez pas retirer votre propre rôle de super administrateur.</p>}
       </AdminForm>
       <UserActions id={u.id} disabled={!!u.disabledAt} self={self} />

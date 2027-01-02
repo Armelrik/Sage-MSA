@@ -31,6 +31,7 @@ export default async function MySpacePage() {
         </div>
         <div className="ml-auto flex gap-2">
           {can(session.roles, "dashboard.view") && <Link href="/admin" className="btn btn-ghost">Administration</Link>}
+          {can(session.roles, "church.submit") && <Link href="/admin/mon-eglise" className="btn btn-ghost">Espace de mon église</Link>}
           <form action={logoutAction}><button className="btn btn-ghost"><LogOut className="h-4 w-4" /> Déconnexion</button></form>
         </div>
       </div>
