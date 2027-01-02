@@ -65,6 +65,17 @@ export default function HomeScreen() {
             </View>
           </Card>
 
+          {q.data.live && (
+            <Card onPress={() => router.push("/direct")} label="Culte en direct" style={st.live}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                <View style={st.liveDot} /><Text style={st.liveKicker}>EN DIRECT</Text>
+                <Ionicons name="play-circle" size={22} color={C.white} style={{ marginLeft: "auto" }} />
+              </View>
+              <Text style={{ color: C.white, fontSize: 18, fontWeight: "800", marginTop: 4 }}>{q.data.live.title}</Text>
+              <Text style={{ color: "#FFE1E1", marginTop: 2 }}>Touchez pour regarder le culte</Text>
+            </Card>
+          )}
+
           {q.data.lesson && (
             <Card onPress={() => router.push(`/lecons/${q.data.lesson!.id}`)} label="Leçons du culte" style={st.lesson}>
               <Text style={st.lessonKicker}>LEÇONS DU CULTE · QUESTION DE LA SEMAINE</Text>
@@ -162,6 +173,9 @@ export default function HomeScreen() {
 }
 
 const st = StyleSheet.create({
+  live: { backgroundColor: "#DC2626" },
+  liveDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: C.white },
+  liveKicker: { color: C.white, fontWeight: "800", fontSize: 12, letterSpacing: 1 },
   lesson: { borderWidth: 2, borderColor: "rgba(217,165,44,0.55)", backgroundColor: "#FFFBF0" },
   lessonKicker: { color: C.violet, fontWeight: "700", fontSize: 11, letterSpacing: 0.8, marginBottom: 4 },
   star: { backgroundColor: C.violet, borderRadius: R.lg, padding: S.xl, marginBottom: S.md },

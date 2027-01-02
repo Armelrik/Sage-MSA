@@ -1,4 +1,5 @@
 import { VisitTracker } from "@/components/VisitTracker";
+import { LiveBanner } from "@/components/LiveBanner";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Header } from "@/components/Header";
@@ -29,6 +30,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <a href="#contenu" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-2">Aller au contenu</a>
         <AudioProvider>
           <Header />
+          <LiveBanner />
           <main id="contenu" className="pb-20 lg:pb-0">{children}</main>
           <Footer />
           <MobileTabBar />

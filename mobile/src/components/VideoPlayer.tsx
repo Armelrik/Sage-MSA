@@ -6,7 +6,7 @@ import { Button } from "./ui";
 
 // Lecteur YouTube intégré. Le lecteur est chargé dans une page HTML dont l'origine
 // est le site Sage MSA : YouTube exige une origine pour les vidéos intégrées.
-export function VideoPlayer({ embedUrl, watchUrl }: { embedUrl: string | null; watchUrl: string }) {
+export function VideoPlayer({ embedUrl, watchUrl, facebook = false }: { embedUrl: string | null; watchUrl: string; facebook?: boolean }) {
   if (!embedUrl) {
     return <Button title="Regarder la vidéo" icon="logo-facebook" onPress={() => Linking.openURL(watchUrl)} />;
   }
@@ -28,7 +28,7 @@ export function VideoPlayer({ embedUrl, watchUrl }: { embedUrl: string | null; w
             }} />
         )}
       </View>
-      <Button title="Ouvrir dans YouTube" variant="ghost" icon="logo-youtube" onPress={() => Linking.openURL(watchUrl)} style={{ marginTop: 10 }} />
+      <Button title={facebook ? "Ouvrir dans Facebook" : "Ouvrir dans YouTube"} variant="ghost" icon={facebook ? "logo-facebook" : "logo-youtube"} onPress={() => Linking.openURL(watchUrl)} style={{ marginTop: 10 }} />
     </View>
   );
 }

@@ -467,6 +467,31 @@ select pg_temp.expect_error($$update lesson_answers set body = 'Modifiée après
 select pg_temp.check((select points from lesson_leaderboard('semaine', 20) where user_id = (select membre from ids)) = 43, 'réponse retenue à la clôture : +30 points');
 select pg_temp.check((lesson_my_points()->>'podiums')::int = 1, 'le membre voit ses réponses retenues');
 
+-- Direct des cultes ----------------------------------------------------------------
+select set_config('app.user_id', (select membre::text from ids), true);
+select pg_temp.expect_error($$insert into live_streams (title, url) values ('Faux direct', 'https://youtu.be/abcdefghijk')$$, 'un membre ne lance pas de direct');
+select set_config('app.user_id', (select media::text from ids), true);
+select pg_temp.expect_error($$insert into live_streams (title, url) values ('Direct', 'http://exemple.ci/live')$$, 'le lien du direct doit être en https');
+insert into live_streams (id, title, url, platform, started_by) values ('00000000-0000-4000-8000-00000000f001', 'Culte du dimanche', 'https://www.youtube.com/live/abcdefghijk', 'youtube', (select media from ids));
+select pg_temp.expect_error($$insert into live_streams (title, url) values ('Deuxième direct', 'https://youtu.be/abcdefghijk')$$, 'un seul direct à la fois');
+select set_config('app.user_id', '', true);
+select pg_temp.check((select count(*) from live_now) = 1, 'un visiteur voit le direct en cours');
+select set_config('app.user_id', (select membre::text from ids), true);
+select pg_temp.check((select count(*) from notifications where dedupe_key = 'direct:00000000-0000-4000-8000-00000000f001') = 1, 'le lancement du direct notifie les membres');
+update live_streams set ended_at = now() where id = '00000000-0000-4000-8000-00000000f001';
+select pg_temp.check((select count(*) from live_now) = 1, 'un membre ne termine pas le direct');
+reset role;
+insert into user_devices (user_id, kind, endpoint) values ((select membre from ids), 'expo', 'ExponentPushToken[test-direct]');
+select pg_temp.check((select count(*) from delivery_targets(500) t where t.user_id = (select membre from ids) and t.channel = 'push' and t.href = '/direct') = 1, 'la notification du direct part sur le téléphone par défaut');
+insert into user_notification_preferences (user_id, type_code, in_app, push, email) values ((select membre from ids), 'direct', true, false, false);
+select pg_temp.check((select count(*) from delivery_targets(500) t where t.user_id = (select membre from ids) and t.href = '/direct') = 0, 'un membre qui coupe le push du direct ne le reçoit plus');
+set local role sage_app;
+select set_config('app.user_id', (select media::text from ids), true);
+update live_streams set ended_at = now() where id = '00000000-0000-4000-8000-00000000f001';
+select pg_temp.check((select count(*) from live_now) = 0, 'l''équipe média termine le direct');
+update live_streams set ended_at = null, started_at = now() - interval '9 hours' where id = '00000000-0000-4000-8000-00000000f001';
+select pg_temp.check((select count(*) from live_now) = 0, 'un direct oublié disparaît au bout de 8 heures');
+
 -- Mise en production : tentatives de connexion et suppression de compte ------------
 select set_config('app.user_id', '', true);
 select pg_temp.expect_error($$select count(*) from auth_failures$$, 'les traces de connexion ne sont pas lisibles');

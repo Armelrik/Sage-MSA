@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 export const NOTIF_TYPES = [
+  ["direct", "Cultes en direct", true],
   ["temoignage", "Nouveaux témoignages", true],
   ["extrait", "Nouveaux extraits", true],
   ["news", "Actualités du réseau", true],
@@ -20,12 +21,15 @@ export type NotifCode = (typeof NOTIF_TYPES)[number][0];
 export type ChannelPrefs = { inApp: boolean; push: boolean; email: boolean };
 export type NotifPrefs = { churchId: string | null; types: Record<string, ChannelPrefs> };
 
+/** Types envoyés sur le téléphone par défaut (tant que le membre ne les coupe pas). */
+export const DEFAULT_PUSH: readonly string[] = ["direct"];
+
 /** Types pour lesquels l'utilisateur peut restreindre à une église. */
 export const CHURCH_SCOPED: readonly string[] = ["temoignage", "programme"];
 
 export function defaultChannel(code: string): ChannelPrefs {
   const t = NOTIF_TYPES.find(([c]) => c === code);
-  return { inApp: t ? t[2] : true, push: false, email: false };
+  return { inApp: t ? t[2] : true, push: DEFAULT_PUSH.includes(code), email: false };
 }
 
 const channel = z.object({ inApp: z.boolean(), push: z.boolean(), email: z.boolean() });

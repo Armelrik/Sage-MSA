@@ -36,6 +36,7 @@ export function appRoute(href: string): string | null {
   if (href.startsWith("/lecons")) return "/lecons";
   if (href.startsWith("/ecouter")) return "/videos";
   if (href.startsWith("/dons")) return "/dons";
+  if (href.startsWith("/direct")) return "/direct";
   if (href.startsWith("/bibliotheque")) return "/sophos";
   if (href.startsWith("/bdm")) return "/bdm";
   if (href.startsWith("/meditation")) return "/meditation";

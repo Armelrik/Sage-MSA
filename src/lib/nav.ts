@@ -18,7 +18,8 @@ export const NAV: NavGroup[] = [
   },
   {
     label: "Écouter", items: [
-      { href: "/radio", label: "Radio MSA", desc: "En direct, jour et nuit" },
+      { href: "/direct", label: "Culte en direct", desc: "Les cultes retransmis en vidéo" },
+      { href: "/radio", label: "Radio MSA", desc: "En continu, jour et nuit" },
       { href: "/ecouter", label: "Prédications audio", desc: "À écouter écran éteint" },
       { href: "/extraits", label: "Extraits vidéo", desc: "Prédications et services prophétiques" },
     ],

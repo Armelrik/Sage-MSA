@@ -74,6 +74,7 @@ export type Home = {
   upcoming: EventCard[]; clips: ClipCard[]; testimonies: TestimonyCard[];
   featuredTestimony?: TestimonyCard | null; testimonyCount?: number; news: NewsCard[]; books: BookCard[]; magazine: MagazineIssue | null;
   lesson?: { id: string; title: string; answerCount: number; closesAt: string } | null;
+  live?: Live | null;
 };
 
 export type Chapter = {
@@ -148,4 +149,9 @@ export type LeaderRow = { userId: string; name: string; church?: string; points:
 export type Leaderboard = {
   period: string; periods: { value: string; label: string }[]; members: LeaderRow[];
   churches: { church: string; points: number; members: number }[]; visible: boolean;
+};
+
+export type Live = {
+  id: string; title: string; url: string; platform: "youtube" | "facebook" | "autre"; embedUrl: string | null;
+  startedAt: string; endedAt: string | null; eventId: string | null; event?: { slug: string; name: string }; church?: string;
 };
