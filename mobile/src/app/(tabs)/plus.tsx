@@ -15,6 +15,8 @@ import { Button, Card, Chip, Empty, Screen, Section, s as ui } from "@/component
 const LINKS: { icon: keyof typeof Ionicons.glyphMap; label: string; href: Href }[] = [
   { icon: "school-outline", label: "Comprendre la Bible", href: "/comprendre" },
   { icon: "hand-left-outline", label: "Sujets de prière", href: "/priere" },
+  { icon: "chatbubbles-outline", label: "Leçons du culte", href: "/lecons" },
+  { icon: "trophy-outline", label: "Classement des leçons", href: "/lecons/classement" },
   { icon: "calendar-outline", label: "Programmes", href: "/programmes" },
   { icon: "radio-outline", label: "Radio MSA", href: "/radio" },
   { icon: "headset-outline", label: "Écouter les prédications", href: "/videos?audio=1" },

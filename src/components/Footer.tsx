@@ -7,7 +7,7 @@ export function Footer() {
   const groups = NAV.filter((g) => g.items);
   return (
     <footer className="mt-16 bg-msa-deep pb-24 pt-12 text-white/80 lg:pb-12">
-      <div className="container-page grid gap-8 sm:grid-cols-2 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
+      <div className="container-page grid gap-8 sm:grid-cols-2 lg:grid-cols-[1.4fr_repeat(5,1fr)]">
         <div>
           <Logo tagline />
           <p className="mt-4 max-w-sm text-sm">La Parole • L&apos;édification • Les témoignages • Les actualités. Plateforme numérique du réseau Maison de Sagesse et d&apos;Adoration.</p>
@@ -20,11 +20,10 @@ export function Footer() {
           </div>
         ))}
         <div className="text-sm">
-          <p className="mb-2 font-semibold text-white">Communauté</p>
+          <p className="mb-2 font-semibold text-white">Le réseau</p>
           <ul className="space-y-1.5">
             <li><Link href="/temoignages" className="hover:text-white">Témoignages</Link></li>
             <li><Link href="/temoignages/soumettre" className="hover:text-white">Partager un témoignage</Link></li>
-            <li><Link href="/priere" className="hover:text-white">Sujets de prière</Link></li>
             <li><Link href="/intervenants/jacques-amessan" className="hover:text-white">Pasteur Jacques Amessan</Link></li>
             <li>
               <a href={BTB_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:text-white">

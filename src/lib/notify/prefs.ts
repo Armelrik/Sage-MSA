@@ -8,6 +8,8 @@ export const NOTIF_TYPES = [
   ["bdm", "BTB Mag", true],
   ["sophos", "Bibliothèque Sophos", true],
   ["priere", "On prie pour mes sujets de prière", true],
+  ["lecon", "Question de la semaine (Leçons du culte)", true],
+  ["lecon_vote", "Votes pour mes réponses", true],
   ["rappel_programme", "Rappels des programmes où je suis inscrit", true],
   ["plan_lecture", "Rappels de plan de lecture", true],
   ["meditation", "Rappel quotidien de méditation", false],

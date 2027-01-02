@@ -65,6 +65,14 @@ export default function HomeScreen() {
             </View>
           </Card>
 
+          {q.data.lesson && (
+            <Card onPress={() => router.push(`/lecons/${q.data.lesson!.id}`)} label="Leçons du culte" style={st.lesson}>
+              <Text style={st.lessonKicker}>LEÇONS DU CULTE · QUESTION DE LA SEMAINE</Text>
+              <Text style={ui.h2}>{q.data.lesson.title}</Text>
+              <Text style={[ui.small, { marginTop: 4 }]}>{q.data.lesson.answerCount > 0 ? `${q.data.lesson.answerCount} leçon${q.data.lesson.answerCount > 1 ? "s" : ""} partagée${q.data.lesson.answerCount > 1 ? "s" : ""} · ` : ""}Proposez la vôtre et votez</Text>
+            </Card>
+          )}
+
           <View style={st.quick}>
             {([["hand-left-outline", "Prière", "/priere"], ["radio-outline", "Radio", "/radio"], ["headset-outline", "Écouter", "/videos?audio=1"], ["heart-outline", "Faire un don", "/dons"]] as const).map(([i, l, h]) => (
               <Card key={l} onPress={() => router.push(h as never)} label={l} style={st.quickItem}>
@@ -154,6 +162,8 @@ export default function HomeScreen() {
 }
 
 const st = StyleSheet.create({
+  lesson: { borderWidth: 2, borderColor: "rgba(217,165,44,0.55)", backgroundColor: "#FFFBF0" },
+  lessonKicker: { color: C.violet, fontWeight: "700", fontSize: 11, letterSpacing: 0.8, marginBottom: 4 },
   star: { backgroundColor: C.violet, borderRadius: R.lg, padding: S.xl, marginBottom: S.md },
   starLabel: { color: C.gold, fontSize: 12, fontWeight: "700", letterSpacing: 1.2 },
   starTitle: { color: C.white, fontSize: 22, fontWeight: "800", marginTop: S.sm, lineHeight: 28 },

@@ -408,6 +408,65 @@ select pg_temp.check(jsonb_array_length(connection_stats(30)->'logins'->'recent'
 select set_config('app.user_id', (select membre::text from ids), true);
 select pg_temp.expect_error($$select connection_stats(30)$$, 'un membre ne lit pas les statistiques de connexion');
 
+-- Leçons du culte ------------------------------------------------------------------
+select set_config('app.user_id', (select membre::text from ids), true);
+select pg_temp.expect_error($$insert into lesson_questions (title, status) values ('Une question posée par un membre', 'publie')$$, 'un membre ne publie pas de question');
+select set_config('app.user_id', (select comite::text from ids), true);
+insert into lesson_questions (id, title, status, opens_at, closes_at)
+values ('00000000-0000-4000-8000-00000000d001', 'Quelles leçons tirez-vous du culte de dimanche ?', 'publie', now() - interval '1 hour', now() + interval '6 days');
+insert into lesson_questions (title, status) values ('Question encore en brouillon', 'brouillon');
+select set_config('app.user_id', (select membre::text from ids), true);
+select pg_temp.check((select count(*) from lesson_questions) = 1, 'les membres ne voient pas les brouillons');
+select pg_temp.check((select count(*) from notifications where dedupe_key = 'lecon:' || '00000000-0000-4000-8000-00000000d001') = 1, 'la publication d''une question notifie les membres');
+insert into lesson_answers (id, question_id, author_id, author_name, body) values ('00000000-0000-4000-8000-00000000e001', '00000000-0000-4000-8000-00000000d001', (select membre from ids), 'Membre', 'La foi grandit quand on met la Parole en pratique.');
+select pg_temp.expect_error($$insert into lesson_answers (question_id, author_id, author_name, body) values ('00000000-0000-4000-8000-00000000d001', (select membre from ids), 'Membre', 'Une deuxième réponse à la même question')$$, 'une seule réponse par membre et par question');
+select pg_temp.expect_error($$insert into lesson_answers (question_id, author_id, author_name, body) values ('00000000-0000-4000-8000-00000000d001', (select autre from ids), 'Autre', 'Une réponse au nom d''un autre membre')$$, 'on ne répond pas au nom d''un autre membre');
+select set_config('app.user_id', (select media::text from ids), true);
+insert into lesson_answers (id, question_id, author_id, author_name, body) values ('00000000-0000-4000-8000-00000000e002', '00000000-0000-4000-8000-00000000d001', (select media from ids), 'Média', 'Dieu honore ceux qui persévèrent dans la prière.');
+select set_config('app.user_id', (select redac::text from ids), true);
+insert into lesson_answers (id, question_id, author_id, author_name, body) values ('00000000-0000-4000-8000-00000000e003', '00000000-0000-4000-8000-00000000d001', (select redac from ids), 'Rédac', 'La sagesse commence par la crainte de l''Éternel.');
+select set_config('app.user_id', (select tech::text from ids), true);
+insert into lesson_answers (id, question_id, author_id, author_name, body) values ('00000000-0000-4000-8000-00000000e004', '00000000-0000-4000-8000-00000000d001', (select tech from ids), 'Tech', 'Une réponse que trois membres vont signaler.');
+select set_config('app.user_id', (select membre::text from ids), true);
+select pg_temp.expect_error($$insert into lesson_votes (answer_id, question_id, user_id) values ('00000000-0000-4000-8000-00000000e001', '00000000-0000-4000-8000-00000000d001', (select membre from ids))$$, 'on ne vote pas pour sa propre réponse');
+select set_config('app.user_id', (select autre::text from ids), true);
+select pg_temp.expect_error($$insert into lesson_votes (answer_id, question_id, user_id) values ('00000000-0000-4000-8000-00000000e002', '00000000-0000-4000-8000-00000000d001', (select membre from ids))$$, 'on ne vote pas au nom d''un autre membre');
+insert into lesson_votes (answer_id, question_id, user_id) values ('00000000-0000-4000-8000-00000000e001', '00000000-0000-4000-8000-00000000d001', (select autre from ids)), ('00000000-0000-4000-8000-00000000e002', '00000000-0000-4000-8000-00000000d001', (select autre from ids)), ('00000000-0000-4000-8000-00000000e003', '00000000-0000-4000-8000-00000000d001', (select autre from ids));
+select pg_temp.expect_error($$insert into lesson_votes (answer_id, question_id, user_id) values ('00000000-0000-4000-8000-00000000e004', '00000000-0000-4000-8000-00000000d001', (select autre from ids))$$, '3 votes au plus par question');
+select pg_temp.check((select vote_count from lesson_answers where id = '00000000-0000-4000-8000-00000000e001') = 1, 'le compteur de votes augmente');
+select set_config('app.user_id', (select membre::text from ids), true);
+select pg_temp.check((select count(*) from notifications where type_code = 'lecon_vote') = 1, 'l''auteur est prévenu des votes reçus');
+update lesson_answers set vote_count = 99, body = 'La foi grandit quand on met la Parole en pratique chaque jour.' where id = '00000000-0000-4000-8000-00000000e001';
+select pg_temp.check((select vote_count = 1 and body like '%chaque jour.' from lesson_answers where id = '00000000-0000-4000-8000-00000000e001'), 'l''auteur modifie son texte sans toucher aux votes');
+select pg_temp.check((select points from lesson_leaderboard('semaine', 20) where user_id = (select membre from ids)) = 13, 'points : 10 par réponse + 3 par vote reçu');
+select pg_temp.check((select points from lesson_leaderboard('semaine', 20) where user_id = (select autre from ids)) = 3, 'points : 1 par vote donné');
+select set_config('app.user_id', '', true);
+select pg_temp.expect_error($$select * from lesson_leaderboard('semaine', 20)$$, 'un visiteur ne voit pas le classement');
+select pg_temp.check((select count(*) from lesson_answers) = 4, 'un visiteur lit les réponses d''une question publiée');
+select set_config('app.user_id', (select membre::text from ids), true);
+insert into lesson_reports (answer_id, user_id) values ('00000000-0000-4000-8000-00000000e004', (select membre from ids));
+select set_config('app.user_id', (select media::text from ids), true);
+insert into lesson_reports (answer_id, user_id) values ('00000000-0000-4000-8000-00000000e004', (select media from ids));
+select set_config('app.user_id', (select redac::text from ids), true);
+insert into lesson_reports (answer_id, user_id) values ('00000000-0000-4000-8000-00000000e004', (select redac from ids));
+select set_config('app.user_id', (select autre::text from ids), true);
+select pg_temp.check((select count(*) from lesson_answers) = 3, '3 signalements : la réponse est masquée');
+select set_config('app.user_id', (select tech::text from ids), true);
+update lesson_answers set status = 'publie' where id = '00000000-0000-4000-8000-00000000e004';
+select pg_temp.check((select status from lesson_answers where id = '00000000-0000-4000-8000-00000000e004') = 'masque', 'l''auteur ne démasque pas sa réponse');
+select set_config('app.user_id', (select comite::text from ids), true);
+update lesson_answers set status = 'publie', report_count = 0 where id = '00000000-0000-4000-8000-00000000e004';
+select pg_temp.check((select status from lesson_answers where id = '00000000-0000-4000-8000-00000000e004') = 'publie', 'le comité rétablit une réponse');
+select pg_temp.expect_error($$update lesson_answers set body = 'Réécrite par le comité, ce qui est interdit' where id = '00000000-0000-4000-8000-00000000e001'$$, 'le comité masque une réponse mais ne la réécrit pas');
+update lesson_questions set opens_at = now() - interval '2 hours', closes_at = now() - interval '1 minute' where id = '00000000-0000-4000-8000-00000000d001';
+select set_config('app.user_id', (select autre::text from ids), true);
+select pg_temp.expect_error($$delete from lesson_votes where answer_id = '00000000-0000-4000-8000-00000000e001'$$, 'question close : on ne retire plus son vote');
+select set_config('app.user_id', (select membre::text from ids), true);
+select pg_temp.expect_error($$insert into lesson_votes (answer_id, question_id, user_id) values ('00000000-0000-4000-8000-00000000e002', '00000000-0000-4000-8000-00000000d001', (select membre from ids))$$, 'question close : plus de vote');
+select pg_temp.expect_error($$update lesson_answers set body = 'Modifiée après la clôture de la question' where id = '00000000-0000-4000-8000-00000000e001'$$, 'question close : la réponse n''est plus modifiable');
+select pg_temp.check((select points from lesson_leaderboard('semaine', 20) where user_id = (select membre from ids)) = 43, 'réponse retenue à la clôture : +30 points');
+select pg_temp.check((lesson_my_points()->>'podiums')::int = 1, 'le membre voit ses réponses retenues');
+
 -- Mise en production : tentatives de connexion et suppression de compte ------------
 select set_config('app.user_id', '', true);
 select pg_temp.expect_error($$select count(*) from auth_failures$$, 'les traces de connexion ne sont pas lisibles');

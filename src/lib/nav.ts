@@ -23,7 +23,13 @@ export const NAV: NavGroup[] = [
       { href: "/extraits", label: "Extraits vidéo", desc: "Prédications et services prophétiques" },
     ],
   },
-  { label: "Prière", href: "/priere" },
+  {
+    label: "Communauté", items: [
+      { href: "/priere", label: "Sujets de prière", desc: "« Je prie pour toi »" },
+      { href: "/lecons", label: "Leçons du culte", desc: "La question de la semaine, vos réponses, vos votes" },
+      { href: "/lecons/classement", label: "Classement", desc: "Les membres et les églises de la semaine" },
+    ],
+  },
   {
     label: "Ministère", items: [
       { href: "/programmes", label: "Programmes", desc: "Cultes, conférences, inscriptions" },

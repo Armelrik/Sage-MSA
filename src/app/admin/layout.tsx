@@ -17,6 +17,7 @@ const LINKS: { href: string; label: string; perm: Permission }[] = [
   { href: "/admin/comprendre", label: "Comprendre la Bible", perm: "teaching.write" },
   { href: "/admin/radio", label: "Webradio", perm: "radio.manage" },
   { href: "/admin/priere", label: "Prière", perm: "prayer.moderate" },
+  { href: "/admin/lecons", label: "Leçons du culte", perm: "lessons.manage" },
   { href: "/admin/dons", label: "Dons", perm: "platform.configure" },
   { href: "/admin/utilisateurs", label: "Comptes", perm: "users.manage" },
 ];

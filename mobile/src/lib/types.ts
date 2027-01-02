@@ -73,6 +73,7 @@ export type Home = {
   verseOfDay: Passage; meditation: Passage; featuredEvent: EventCard | null; featuredClip: ClipCard | null;
   upcoming: EventCard[]; clips: ClipCard[]; testimonies: TestimonyCard[];
   featuredTestimony?: TestimonyCard | null; testimonyCount?: number; news: NewsCard[]; books: BookCard[]; magazine: MagazineIssue | null;
+  lesson?: { id: string; title: string; answerCount: number; closesAt: string } | null;
 };
 
 export type Chapter = {
@@ -128,4 +129,23 @@ export type RadioState = {
   name: string; tagline: string; onAir: boolean; serverTime: number;
   now: (RadioItem & { offset: number; startsAt: number; endsAt: number }) | null;
   next: (RadioItem & { startsAt: number })[];
+};
+
+export type LessonQuestion = {
+  id: string; title: string; context: string; opensAt: string; closesAt: string; open: boolean; status: "brouillon" | "publie";
+  answerCount: number; event?: { slug: string; name: string }; clip?: { slug: string; title: string };
+};
+export type LessonAnswer = {
+  id: string; questionId: string; authorName: string; church?: string; body: string; status: "publie" | "masque";
+  voteCount: number; reportCount: number; createdAt: string; mine: boolean; votedByMe: boolean; reportedByMe: boolean; rank?: number;
+};
+export type LessonPoints = { semaine: number; mois: number; total: number; answers: number; podiums: number };
+export type LessonsHome = {
+  current: LessonQuestion | null; points: LessonPoints | null; rules: { label: string; points: number }[];
+  past: (LessonQuestion & { top: LessonAnswer | null })[];
+};
+export type LeaderRow = { userId: string; name: string; church?: string; points: number; answers: number; podiums: number; rank: number; me: boolean };
+export type Leaderboard = {
+  period: string; periods: { value: string; label: string }[]; members: LeaderRow[];
+  churches: { church: string; points: number; members: number }[]; visible: boolean;
 };

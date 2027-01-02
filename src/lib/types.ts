@@ -221,7 +221,7 @@ export type NotificationKind =
   | "memorisation"
   | "moderation"
   | "sophos"
-  | "priere"
+  | "priere" | "lecon" | "lecon_vote"
   | "rappel_programme";
 
 export type AppNotification = {

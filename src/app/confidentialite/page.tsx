@@ -17,6 +17,8 @@ export default function PrivacyPage() {
 
       <h2 className="text-lg font-semibold">Sujets de prière</h2>
       <p>Un sujet de prière est visible uniquement par les membres connectés, sous votre nom ou « Anonyme » si vous le choisissez. Le nombre de personnes qui prient est affiché ; leur identité ne l&apos;est jamais. Vous pouvez supprimer un sujet à tout moment. Un sujet signalé par trois membres est masqué et examiné par le comité MSA.</p>
+      <h2 className="text-lg font-semibold">Leçons du culte</h2>
+      <p>Votre réponse à la question de la semaine est publiée sous votre nom d&apos;affichage et votre église. Le nombre de votes est affiché ; l&apos;identité des votants ne l&apos;est jamais. Le classement des points n&apos;est visible que par les membres connectés, et vous pouvez choisir de ne pas y apparaître (vos points comptent quand même pour votre église). Une réponse signalée par trois membres est masquée et examinée par le comité MSA.</p>
 
       <h2 className="text-lg font-semibold">Inscriptions aux programmes</h2>
       <p>Quand vous vous inscrivez à un programme, votre nom, votre e-mail, le nombre de places et, si vous le donnez, votre téléphone sont transmis à l&apos;équipe qui organise les programmes, uniquement pour l&apos;accueil et l&apos;organisation. Vous pouvez annuler votre inscription à tout moment.</p>

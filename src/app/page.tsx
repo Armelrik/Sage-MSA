@@ -1,7 +1,8 @@
 import { verseOfDay } from "@/lib/daily";
 import Image from "next/image";
 import Link from "next/link";
-import { BookOpen, CalendarDays, Clock, HandHeart, Headphones, Heart, MapPin, Play } from "lucide-react";
+import { BookOpen, CalendarDays, Clock, HandHeart, Headphones, Heart, MapPin, MessageSquareQuote, Play } from "lucide-react";
+import { listQuestions } from "@/lib/lessons";
 import { UniverseTiles } from "@/components/UniverseTiles";
 import { ClipCard, EventRow, NewsCard, SectionHeader, TestimonyCard } from "@/components/cards";
 import { HomeReadingPlan } from "@/components/HomeReadingPlan";
@@ -19,6 +20,7 @@ export default async function HomePage() {
   const [featured, testimonies, clips, news, upcoming, churches, categories, speakers] = await Promise.all([
     getFeaturedEvent(), getTestimonies(), getClips(), getNews(), getUpcomingEvents(), getChurches(), getCategories(), getSpeakers(),
   ]);
+  const lesson = (await listQuestions(null, 5).catch(() => [])).find((q) => q.open);
   const verse = verseOfDay();
   const star = featuredTestimony(testimonies);
   const others = testimonies.filter((t) => t.id !== star?.id).slice(0, 3);
@@ -127,7 +129,21 @@ export default async function HomePage() {
         </section>
       </div>
 
-      <div className="container-page mt-10">
+      {lesson && (
+        <div className="container-page mt-10">
+          <Link href={`/lecons/${lesson.id}`} className="group flex flex-col gap-4 rounded-2xl border-2 border-msa-gold/50 bg-gradient-to-br from-msa-gold/15 via-white to-white p-6 sm:flex-row sm:items-center">
+            <MessageSquareQuote className="h-10 w-10 shrink-0 text-msa-gold" />
+            <div className="flex-1">
+              <p className="text-xs font-semibold uppercase tracking-wider text-msa-violet">Leçons du culte · question de la semaine</p>
+              <p className="mt-1 text-xl font-bold text-msa-deep">{lesson.title}</p>
+              <p className="mt-1 text-sm text-slate-600">{lesson.answerCount > 0 ? `${lesson.answerCount} leçon${lesson.answerCount > 1 ? "s" : ""} déjà partagée${lesson.answerCount > 1 ? "s" : ""}. ` : ""}Proposez la vôtre et votez pour celles qui vous édifient.</p>
+            </div>
+            <span className="btn btn-gold">Je participe</span>
+          </Link>
+        </div>
+      )}
+
+      <div className={`container-page ${lesson ? "mt-4" : "mt-10"}`}>
         <Link href="/comprendre" className="group flex flex-col gap-4 overflow-hidden rounded-2xl bg-gradient-to-br from-msa-deep via-msa-blue to-msa-violet p-6 text-white sm:flex-row sm:items-center">
           <div className="flex-1">
             <p className="text-xs font-semibold uppercase tracking-wider text-msa-gold">Méthode d&apos;enseignement biblique</p>

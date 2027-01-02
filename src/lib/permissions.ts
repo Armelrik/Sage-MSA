@@ -20,6 +20,7 @@ export type Permission =
   | "magazine.manage"
   | "library.manage"
   | "prayer.moderate"
+  | "lessons.manage"
   | "teaching.write"
   | "teaching.publish"
   | "radio.manage"
@@ -36,9 +37,9 @@ export const ROLE_LABELS: Record<Role, string> = {
 export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
   // Le rôle technique ne donne PAS le droit de publier des contenus éditoriaux.
   super_admin: ["platform.configure", "users.manage", "dashboard.view", "testimony.submit"],
-  comite: ["testimony.review", "testimony.decide", "testimony.publish", "prayer.moderate", "teaching.write", "teaching.publish", "radio.manage", "dashboard.view", "testimony.submit"],
+  comite: ["testimony.review", "testimony.decide", "testimony.publish", "prayer.moderate", "lessons.manage", "teaching.write", "teaching.publish", "radio.manage", "dashboard.view", "testimony.submit"],
   media: ["media.manage", "events.manage", "radio.manage", "dashboard.view", "testimony.submit"],
-  editorial: ["news.write", "news.edit", "news.publish", "magazine.manage", "library.manage", "teaching.write", "dashboard.view", "testimony.submit"],
+  editorial: ["lessons.manage", "news.write", "news.edit", "news.publish", "magazine.manage", "library.manage", "teaching.write", "dashboard.view", "testimony.submit"],
   contributeur: ["testimony.submit"],
 };
 

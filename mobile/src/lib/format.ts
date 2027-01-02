@@ -31,6 +31,9 @@ export function appRoute(href: string): string | null {
   const prayer = href.match(/^\/priere\/([0-9a-f-]{36})/);
   if (prayer) return `/priere/${prayer[1]}`;
   if (href.startsWith("/priere")) return "/priere";
+  const lesson = href.match(/^\/lecons\/([0-9a-f-]{36})/);
+  if (lesson) return `/lecons/${lesson[1]}`;
+  if (href.startsWith("/lecons")) return "/lecons";
   if (href.startsWith("/ecouter")) return "/videos";
   if (href.startsWith("/dons")) return "/dons";
   if (href.startsWith("/bibliotheque")) return "/sophos";
